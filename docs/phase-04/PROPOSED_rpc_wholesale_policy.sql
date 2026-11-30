@@ -1,5 +1,10 @@
 -- ============================================================================
 -- PROPOSAL ONLY — DO NOT APPLY.
+-- ⚠ SUPERSEDED by PROPOSED_rpc_wholesale_policy_v2.sql (2026-11-30): v1 embeds
+-- the provisional minimums as constants inside the RPC; v2 reads them from a
+-- single-row public.wholesale_policy table so they live in one place. This
+-- file is kept for reference only.
+--
 -- Prepared for explicit review per Phase 04 instructions. No migration has
 -- been run and no production database change has been made.
 --

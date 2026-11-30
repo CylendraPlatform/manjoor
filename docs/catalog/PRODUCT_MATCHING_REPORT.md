@@ -44,7 +44,9 @@ Event sequence around the break (times as exported, minute resolution):
 
 **Alternative reading:** slot 22 and slot 23 share caption C («قياس ٤٠ ب١٥» — one product photographed twice), and caption B belongs to an image not present in the export. Under this reading MJ-CAT-022 would become 40 cm / 15,000 IQD and the «قياس ٤٠ ب١٠ الف» line would be unmatched.
 
-**Evidence for the primary reading:** MJ-CAT-022 and MJ-CAT-023 are visibly different products (022: plain turned stem on a glass base; 023: tall stem with blue/white beaded decoration, seated person at frame edge). Two distinct products support two distinct captions. Nevertheless the *assignment* of B vs C to slots 22/23 rests on ordering inside a one-minute window with second-level timestamps unavailable, so both rows stay `NEEDS_REVIEW` until the owner confirms against the WhatsApp app. The owner's README independently flags models 21–25 for confirmation.
+**Evidence for the primary reading:** MJ-CAT-022 and MJ-CAT-023 are visibly different products (022: plain turned stem on a glass base; 023: tall stem with blue/white beaded decoration, seated person at frame edge). Two distinct products support two distinct captions.
+
+**Owner resolution (2026-11-30):** the owner provided a screenshot of the original WhatsApp conversation confirming the primary reading — **MJ-CAT-022: plain turned bakara, 40 cm, 10,000 IQD; MJ-CAT-023: blue-beaded bakara, 40 cm, 15,000 IQD** (per-piece preliminary B2B prices). Both records are now `VERIFIED` with source references preserved. For MJ-CAT-023 the incidental person in the background must be cropped out before public use (done in `public/products/`, see STAGE_B2 report).
 
 ## 4. Caption parsing rules
 
@@ -55,6 +57,5 @@ Event sequence around the break (times as exported, minute resolution):
 
 ## 5. Residual risk statement
 
-- Slots 1–21 and 24–41: one caption per image in strict alternation, order-mapped, independently reproduced by the owner CSV → `VERIFIED` (owner spot-check still recommended as cheap insurance).
-- Slots 22–23: `NEEDS_REVIEW` as above.
-- No `MISSING_DATA`. No product may be published before owner approval of the full sheet.
+- Slots 1–41: **all 41 rows are now `VERIFIED`.** Slots 22–23 were confirmed by the owner on 2026-11-30 against the original WhatsApp conversation (see PRODUCT_MATCHING_REPORT.md §3); every other row carries one caption per image in strict alternation under the order-based mapping, independently reproduced by the owner CSV.
+- No `MISSING_DATA`. Two duplicate download files remain excluded from the catalog.

@@ -6,8 +6,7 @@ Date: 2026-11-30 · Decision point: owner approval required before any import or
 
 | Group | Products | State |
 |---|---|---|
-| Ready for approval | MJ-CAT-001…021, MJ-CAT-024…041 (39) | Image + caption strictly alternating; order-mapped; independently reproduced by the owner CSV |
-| Conditional | MJ-CAT-022, MJ-CAT-023 | 4:42 PM anomaly — pairing has a documented alternative (see PRODUCT_MATCHING_REPORT.md §3) |
+| Ready for approval | MJ-CAT-001…041 (**all 41**) | 39 verified by strict alternation; MJ-CAT-022/023 owner-confirmed 2026-11-30 from the original WhatsApp screenshot |
 | Excluded | 2 files | `613619e9 (1)`, `4f638015 (1)` — byte-identical re-downloads, not products |
 | Missing data | none | All 41 rows have photo, length, price, source reference, status |
 

@@ -9,6 +9,9 @@ import QuoteButton from "@/components/QuoteButton";
 import WhatsAppCta from "@/components/WhatsAppCta";
 import { brand } from "@/config/brand";
 import { stemBySlug, stemInquiryPath } from "@/content/stems";
+import { wholesaleModelBySlug } from "@/content/wholesale-catalog";
+import { formatPrice } from "@/lib/format";
+import { WHOLESALE_PRICE_DISCLAIMER, wholesaleMinimumsLine } from "@/lib/wholesale-cart";
 import { loadPublicCatalog } from "@/lib/public-catalog";
 import { trackEvent } from "@/lib/analytics";
 
@@ -25,13 +28,15 @@ export default function ProductPage() {
   const { slug = "" } = useParams();
   const catalog = useQuery({ queryKey: ["public-catalog"], queryFn: loadPublicCatalog });
   const stem = stemBySlug(slug);
+  const model = wholesaleModelBySlug(slug);
   const product = catalog.data?.products.find((item) => item.slug === slug);
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
     if (product) trackEvent("product_view", { product_id: product.id });
     if (stem) trackEvent("product_view", { product_id: stem.slug });
-  }, [product, stem]);
+    if (model) trackEvent("product_view", { product_id: model.productId });
+  }, [product, stem, model]);
 
   useEffect(() => {
     if (!product) return;
@@ -59,9 +64,32 @@ export default function ProductPage() {
     return () => script.remove();
   }, [product]);
 
+  useEffect(() => {
+    if (!model) return;
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "manjoor-product-jsonld";
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: model.title,
+      description: `${model.title} — الطول ${model.lengthCm} سم. ${WHOLESALE_PRICE_DISCLAIMER}`,
+      brand: { "@type": "Brand", name: brand.ar },
+      image: model.image,
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "IQD",
+        price: model.priceIqd,
+        availability: "https://schema.org/PreOrder",
+      },
+    });
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [model]);
+
   return (
     <MarketingShell>
-      <Seo title={stem?.title ?? product?.name ?? "المنتج"} description={stem?.descriptor ?? product?.description ?? "تفاصيل منتج خشبي من منجور."} path={`/products/${slug}`} />
+      <Seo title={stem?.title ?? model?.title ?? product?.name ?? "المنتج"} description={stem?.descriptor ?? (model ? `${model.title} — الطول ${model.lengthCm} سم. ${WHOLESALE_PRICE_DISCLAIMER}` : product?.description ?? "تفاصيل منتج خشبي من منجور.")} path={`/products/${slug}`} />
       <div className="container py-10">
         <Link to="/products" className="text-sm text-manjoor-walnut">العودة للبكّارات</Link>
         {stem && (
@@ -80,9 +108,37 @@ export default function ProductPage() {
             </div>
           </div>
         )}
-        {!stem && catalog.isLoading && <p className="mt-6">جارٍ التحميل…</p>}
-        {!stem && catalog.data?.state === "unavailable" && <p className="mt-6" role="alert">تعذّر تحميل المنتج: {catalog.data.message}</p>}
-        {!stem && catalog.data && catalog.data.state !== "unavailable" && !product && (
+        {model && (
+          <div className="mt-6 grid gap-8 md:grid-cols-2">
+            <div>
+              <button type="button" className="block w-full" onClick={() => setActive(model.image)}>
+                <img src={model.image} alt={model.title} className="h-80 w-full rounded-3xl object-cover md:h-[28rem]" />
+              </button>
+            </div>
+            <div>
+              <h1 className="text-3xl font-extrabold text-manjoor-walnut">{model.title}</h1>
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <Detail label="رقم الموديل" value={model.id} />
+                <Detail label="الطول" value={`${model.lengthCm} سم`} />
+                <Detail label="السعر الأولي للقطعة" value={formatPrice(model.priceIqd)} />
+                <Detail label="العملة" value="دينار عراقي" />
+              </dl>
+              <p className="mt-4 text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_PRICE_DISCLAIMER}</p>
+              <p className="mt-2 text-xs leading-6 text-manjoor-charcoal/60">{wholesaleMinimumsLine()}</p>
+              <p className="mt-2 text-xs leading-6 text-manjoor-charcoal/60">لا نعرض مخزوناً أو توفراً — تُؤكد التفاصيل بعد مراجعة الطلب.</p>
+              <div className="mt-6 flex flex-col gap-3">
+                <QuoteButton
+                  showQuantity
+                  product={{ productId: model.productId, slug: model.slug, name: model.title, imageUrl: model.image, unitPriceIqd: model.priceIqd }}
+                />
+                <WhatsAppCta topic="product" model={model.slug} productName={model.title} productRef={model.id} label="اسأل عن هذا الموديل عبر واتساب" />
+              </div>
+            </div>
+          </div>
+        )}
+        {!stem && !model && catalog.isLoading && <p className="mt-6">جارٍ التحميل…</p>}
+        {!stem && !model && catalog.data?.state === "unavailable" && <p className="mt-6" role="alert">تعذّر تحميل المنتج: {catalog.data.message}</p>}
+        {!stem && !model && catalog.data && catalog.data.state !== "unavailable" && !product && (
           <p className="mt-6 rounded-2xl bg-white p-6">هذا المنتج غير متاح للعرض العام. قد يكون غير معتمد أو غير موجود.</p>
         )}
         {product && (
@@ -123,7 +179,7 @@ export default function ProductPage() {
           </div>
         )}
       </div>
-      <Lightbox src={active} alt={product?.name ?? "صورة"} onClose={() => setActive(null)} />
+      <Lightbox src={active} alt={product?.name ?? model?.title ?? "صورة"} onClose={() => setActive(null)} />
     </MarketingShell>
   );
 }

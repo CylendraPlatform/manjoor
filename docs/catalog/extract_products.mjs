@@ -129,6 +129,13 @@ const TYPO_NOTES = [
   { re: /سعره/, note: 'caption phrasing: "سعره" (its price) instead of "ب"' },
 ];
 
+/* Slots the owner confirmed on 2026-11-30 from the original WhatsApp
+ * conversation (screenshot): MJ-CAT-022 = plain turned bakara, 40 cm, 10,000 IQD;
+ * MJ-CAT-023 = blue-beaded bakara, 40 cm, 15,000 IQD. Per-piece preliminary
+ * B2B prices. These override the NEEDS_REVIEW flag from the 4:42 PM anomaly;
+ * source references are preserved unchanged. */
+const OWNER_VERIFIED_SLOTS = [22, 23];
+
 const products = uniqueFiles.map((file, i) => {
   const slot = i + 1;
   const pairing = slotCaption[i];
@@ -138,7 +145,9 @@ const products = uniqueFiles.map((file, i) => {
   if (!/الف/.test(pairing.caption?.raw ?? "") && parsed.priceIqd != null) notes.push('price unit "ألف" omitted in caption; value taken as thousands of IQD');
   if (ANOMALY_SLOTS.includes(slot)) notes.push("4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md)");
   const missing = parsed.lengthCm == null || parsed.priceIqd == null;
-  const status = ANOMALY_SLOTS.includes(slot) ? "NEEDS_REVIEW" : missing ? "MISSING_DATA" : "VERIFIED";
+  const ownerVerified = OWNER_VERIFIED_SLOTS.includes(slot);
+  if (ownerVerified) notes.push("owner-verified 2026-11-30 via original WhatsApp screenshot (see PRODUCT_MATCHING_REPORT.md)");
+  const status = ownerVerified ? "VERIFIED" : ANOMALY_SLOTS.includes(slot) ? "NEEDS_REVIEW" : missing ? "MISSING_DATA" : "VERIFIED";
   return {
     catalogId: `MJ-CAT-${String(slot).padStart(3, "0")}`,
     chatSlot: slot,

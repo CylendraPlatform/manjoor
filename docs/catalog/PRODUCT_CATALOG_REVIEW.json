@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedAt": "2026-11-30T06:00:41.962Z",
+    "generatedAt": "2026-11-30T06:28:09.569Z",
     "inputs": {
       "chatExport": "incoming-products\\chat.md",
       "imageDir": "incoming-products"
@@ -18,8 +18,7 @@
       23
     ],
     "statuses": {
-      "VERIFIED": 39,
-      "NEEDS_REVIEW": 2
+      "VERIFIED": 41
     },
     "lengthDistribution": {
       "30": 2,
@@ -393,9 +392,10 @@
       "lengthCm": 40,
       "priceIqd": 10000,
       "currency": "IQD",
-      "status": "NEEDS_REVIEW",
+      "status": "VERIFIED",
       "notes": [
-        "4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md)"
+        "4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md)",
+        "owner-verified 2026-11-30 via original WhatsApp screenshot (see PRODUCT_MATCHING_REPORT.md)"
       ]
     },
     {
@@ -410,10 +410,11 @@
       "lengthCm": 40,
       "priceIqd": 15000,
       "currency": "IQD",
-      "status": "NEEDS_REVIEW",
+      "status": "VERIFIED",
       "notes": [
         "price unit \"ألف\" omitted in caption; value taken as thousands of IQD",
-        "4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md)"
+        "4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md)",
+        "owner-verified 2026-11-30 via original WhatsApp screenshot (see PRODUCT_MATCHING_REPORT.md)"
       ]
     },
     {
