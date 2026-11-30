@@ -45,3 +45,6 @@ hero-assets/
 # مستندات متجر دكاني الأصلي — مواد مرجعية سرية، يُمنع رفعها (تحوي بيانات وصول وروابط)
 مستندات متجر دكاني/
 
+
+# Netlify CLI local state (manual deploys)
+.netlify/
