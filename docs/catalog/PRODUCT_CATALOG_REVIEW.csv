@@ -1,0 +1,42 @@
+catalog_id,chat_slot,source_file,md5,file_bytes,chat_time,caption_raw,length_cm,price_iqd,currency,status,notes
+MJ-CAT-001,1,06c34a4c-9eb7-4778-8533-eda18ef2267b.jfif,904baee44e943025f7e6d89173541902,295222,4:30 PM,قياس ٥٠ سعره. ١٥ الف,50,15000,IQD,VERIFIED,"caption phrasing: ""سعره"" (its price) instead of ""ب"""
+MJ-CAT-002,2,1dc017cb-b642-49f3-9225-698970248116.jfif,8ab7d8c5824790f7ed6f0ef2b15b3415,212224,4:31 PM,قياس ٦٠ ب٣٥ الف,60,35000,IQD,VERIFIED,
+MJ-CAT-003,3,1deb79ad-9da9-4342-8d02-5d00edb3f710.jfif,0d7daae2f938221733e015b47cc7fe16,159953,4:32 PM,قياس ٥٠ ب٢٥,50,25000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-004,4,84c8f148-15a9-492a-812f-a2efc8b3c2d7.jfif,76bfd6c056db6043e57f3a64e6ea4de5,141997,4:33 PM,قياس ٥٠ ب٢٥ الف,50,25000,IQD,VERIFIED,
+MJ-CAT-005,5,fe82a6e2-925a-423d-80b4-0865890c7696.jfif,1ef5aabf9ca380ac50e930136166cabb,141790,4:33 PM,قياس ٥٠ ب٢٠ الف,50,20000,IQD,VERIFIED,
+MJ-CAT-006,6,c3a129c7-65c6-4dad-aab7-d4319aba6a16.jfif,8133516bc0728f161f5c7c74de9cd470,140931,4:34 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-007,7,f868a501-71f4-4034-a9f3-882f8cbcb2eb.jfif,fca80c16294210e4cd10a5eaedf9cd42,208924,4:36 PM,قياس ٥٠ ب١٥,50,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-008,8,747eb2f6-2934-44ca-bdbb-3878b417261e.jfif,5cd7e4a673cc061dfb3b9ffc6aff360b,151313,4:37 PM,قياس ٤٥ ب١٥,45,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-009,9,7a71d168-baa6-42b6-9222-58c8ebbbf26b.jfif,f8f537be69850c99afcd440be56e584b,130520,4:37 PM,قياس ٥٠ ب٢٠ الف,50,20000,IQD,VERIFIED,
+MJ-CAT-010,10,08ed90db-f2ec-4487-b98c-b3ccdacc3efb.jfif,00aef401217fd92a83531d4dd0c5a8c0,89412,4:38 PM,قياس ٤٠ ب١٠ الغ,40,10000,IQD,VERIFIED,"caption typo: ""الغ"" read as ""الف"" (thousand) | price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-011,11,b0d158d5-d6c1-4126-9b3f-6c345c253ab4.jfif,c8219f134f25726964d8bab644dcbab6,145470,4:38 PM,قياس ٥٠ ب٢٠,50,20000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-012,12,29ed49c1-47f5-4233-8638-5b89f187d818.jfif,13f2eb58b6cb64f588744f0cd4a92870,113039,4:38 PM,قياس ٥٠ ب٢٠,50,20000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-013,13,ea85c7a9-57a8-4ff6-8ccd-465cc10cc27e.jfif,63c6fea6e35987f7da654a3aaee8e992,119942,4:39 PM,٤٥ قياس ب١٥,45,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-014,14,61cd2c30-fdec-4790-97c5-de378909aa23.jfif,70d5837153353f5a41c1883be963b999,192273,4:39 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-015,15,75eb72bf-ab96-42c6-9cad-25225913697a.jfif,587e149868921beaa2592ffe9afe48cb,193531,4:40 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-016,16,e9f8f052-d872-49eb-a013-a499e18446da.jfif,c2698eaaaab318199506cae6d08bd68e,164606,4:40 PM,قيلس ٥٠ ب٢٠ الف,50,20000,IQD,VERIFIED,"caption typo: ""قيلس"" read as ""قياس"" (measurement)"
+MJ-CAT-017,17,18a405a2-0e78-418b-910d-7803375b1b6c.jfif,59135fc0a860a7541db99b1f580d8d0b,137976,4:40 PM,قياس ٤٠ ب١٥,40,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-018,18,1c5b81f2-a879-48ef-a4ba-2d1bb6ba06af.jfif,20264049361582c3b7a6e2b1c4fc2997,147427,4:40 PM,قياس ٤٥ ب١٥,45,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-019,19,6dcb11f1-f085-4c03-818d-f039e214ffaf.jfif,11b4d254df564555e17ad7604ae091c7,137844,4:41 PM,قياس ٥٠ ب٢٠,50,20000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-020,20,613619e9-0165-4f2a-be1a-2d67547f97af.jfif,3ecc70dbe90b05d05d55efec8160dce2,206625,4:41 PM,٤٥ قياس ب١٥,45,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-021,21,4f638015-a5f9-4e7b-92c0-bbf9405bd75f.jfif,2bba3278dd6e1704d00785ac7fa985bf,182219,4:41 PM,قياس ٤٠ ب١٢ الف,40,12000,IQD,VERIFIED,
+MJ-CAT-022,22,4d2a18cd-ac6a-40be-8096-3ca5ab7fce87.jfif,ff93866d46d899025ed3614016ec292b,117215,4:42 PM,قياس ٤٠ ب١٠ الف,40,10000,IQD,VERIFIED,4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md) | owner-verified 2026-11-30 via original WhatsApp screenshot (see PRODUCT_MATCHING_REPORT.md)
+MJ-CAT-023,23,c0899c55-3780-461d-82f2-cbbee24340f0.jfif,2485cdbef55170a6958107627d3669b5,179528,4:42 PM,قياس ٤٠ ب١٥,40,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD | 4:42 PM chat anomaly zone: image-to-caption pairing has an alternative interpretation (see PRODUCT_MATCHING_REPORT.md) | owner-verified 2026-11-30 via original WhatsApp screenshot (see PRODUCT_MATCHING_REPORT.md)"
+MJ-CAT-024,24,36b96931-6727-411b-826b-f25f719cfcec.jfif,95fb03c0bb876ef420107bb2f449681c,99166,4:42 PM,قياس ٤٠ ب١٠ الغ,40,10000,IQD,VERIFIED,"caption typo: ""الغ"" read as ""الف"" (thousand) | price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-025,25,43bd85bd-31f1-4883-a0b7-8172320ab3ca.jfif,b3c3ce34a15c0f1ce765e1c7b97b0b59,147511,4:43 PM,٤٠ قياس ب١٥,40,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-026,26,4969c09a-485a-4d49-a3b6-d1c7b5b0fba9.jfif,e1eef0d24c81047706e860f77add2e6f,151832,4:43 PM,قياس ٣٠ ب ١٠ الف,30,10000,IQD,VERIFIED,
+MJ-CAT-027,27,b39cd4be-9cca-4b3b-99ca-130d04e90d52.jfif,020d4918f0dea6355a194f00467d4799,136591,4:43 PM,قياس ٣٠ ب١٠ الف,30,10000,IQD,VERIFIED,
+MJ-CAT-028,28,929bc534-8b51-420c-8621-9ff39c79f369.jfif,e84411ebf5319f5e36a4b5ebe778a57e,104103,4:44 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-029,29,b405f5f8-ca43-48d9-bb5d-001ea5f1b02a.jfif,4d40b987e0a37e3e02cf45c6fb56b296,114713,4:44 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-030,30,005ae776-5308-4a9f-8315-02cdd1b2f99e.jfif,bb0d743c849c135e44120617364242e1,110228,4:44 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-031,31,42258551-194a-411f-9ac9-d3eebc41cd46.jfif,70c926c2b822bd9f39b61808badebd3d,112923,4:45 PM,قياس ٤٠ ب١٢,40,12000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-032,32,ef3b2b53-8f0f-42be-8e3a-cf2e79dd3aed.jfif,ac026e51e73a7eff870fbefcaea2b596,146325,4:45 PM,قياس ٥٠ ب٢٠الف,50,20000,IQD,VERIFIED,
+MJ-CAT-033,33,92e97f7b-751a-4292-ab22-62f3b9e8b8dd.jfif,7853a7d9db4fe6e52b37eec3f7de6cfc,142678,4:45 PM,قياس ٣٥ ب١٠الف,35,10000,IQD,VERIFIED,
+MJ-CAT-034,34,3fd9603c-e6cc-4b8a-99ac-ce6993243b20.jfif,6e812fe122a9023c64f65949fe655417,119790,4:45 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-035,35,8186a732-bca0-4f44-b9e0-cf8d0fafee25.jfif,54a7fa73ff944ab85e28eecb308d0a1d,176798,4:46 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-036,36,f5331ce5-4c43-45dc-beee-49d1eae1f17e.jfif,f2199eae5dc410c46c528222e5277664,201519,4:46 PM,قياس ٥٠ ب٢٠ الف,50,20000,IQD,VERIFIED,
+MJ-CAT-037,37,06bd0ece-afde-40fe-b0f6-39bc52448fd8.jfif,30032fb3448cf50b2cdf3d9bebd4b8db,134899,4:46 PM,قياس ٣٥ ب١٠,35,10000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-038,38,3c95fc77-932f-4fee-8542-06d76681eb0b.jfif,1eb514e9f146af288f60d3d0d2efb2b5,163633,4:47 PM,قياس ٥٠ ب١٥,50,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-039,39,a5efa800-cbf1-4019-9a7d-15a83431ffda.jfif,bbb91cc6e71abfe52a6fee70a5e5ec6f,146870,4:47 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,
+MJ-CAT-040,40,e7811ada-32e9-4149-b862-b606bc91c219.jfif,1d2813347c36da611a0ff8accc1e6bf2,176876,4:47 PM,قياس ٤٠ ب١٥,40,15000,IQD,VERIFIED,"price unit ""ألف"" omitted in caption; value taken as thousands of IQD"
+MJ-CAT-041,41,149bd947-381e-44fd-8712-6ca45da0eb96.jfif,766c2250d75aaf13c1f034a0ff1b86c3,140310,4:47 PM,قياس ٥٠ ب١٥ الف,50,15000,IQD,VERIFIED,

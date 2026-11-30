@@ -41,17 +41,55 @@ test('environment files are gitignored and the example holds no real secrets', (
 });
 test('public commerce disabled by default', () => {
   assert.match(src('src/config/bounty.ts'), /VITE_ENABLE_PUBLIC_SALES === "true"/);
-  assert.match(src('src/App.tsx'), /publicPage\(<Checkout \/>\)/);
-  assert.match(src('src/App.tsx'), /publicPage\(<Index \/>\)/);
-  assert.match(src('src/App.tsx'), /publicPage\(<AgentOrders \/>\)/);
+  // Feature gates are opt-in: every flag resolves true only when the env var is
+  // exactly "true", so an unset variable keeps commerce off.
+  assert.match(src('src/config/features.ts'), /const flag = \(value: string \| undefined\) => value === "true"/);
+  // Route-level gating: checkout routes behind the directCheckout gate and the
+  // marketing site behind the publicSite gate (App.tsx wrappers, both render
+  // InternalOnly when their flag is off).
+  const app = src('src/App.tsx');
+  assert.match(app, /checkout\(<Checkout \/>\)/);
+  assert.match(app, /checkout\(<AgentOrders \/>\)/);
+  assert.match(app, /marketing\(<HomePage \/>\)/);
 });
 test('inventory uses atomic RPC rather than split update and movement insert', () => {
   const inventory = src('src/pages/admin/Inventory.tsx');
   assert.match(inventory, /rpc\("bounty_adjust_stock"/);
   assert.doesNotMatch(inventory, /from\("stock_movements"\)\.insert/);
 });
-test('backend migration contains public order lock and stock transaction', () => {
-  const migration = src('supabase/migrations/20261116000100_bounty_p0_stock_and_lockdown.sql');
-  assert.match(migration, /REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated/);
-  assert.match(migration, /FOR UPDATE/);
+test('backend migration locks down leads and exposes only the quote RPC', () => {
+  // MANJOOR's live project (ovkhxhuucxisevuvmuoz) carries exactly one applied
+  // migration; the historical Bounty stock/lockdown migration lives in
+  // supabase/migration-history/ and was never applied here, so the lockdown
+  // guarantees are asserted against the file that actually runs.
+  const migration = src('supabase/migrations/20261119200000_manjoor_public_leads.sql');
+  assert.match(migration, /ALTER TABLE public\.leads ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration, /ALTER TABLE public\.lead_items ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.leads FROM PUBLIC, anon, authenticated/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.lead_items FROM PUBLIC, anon, authenticated/);
+  assert.match(migration, /CREATE POLICY "admin read leads" ON public\.leads/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.submit_quote_request\(TEXT, JSONB, JSONB\) FROM PUBLIC/);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.submit_quote_request\(TEXT, JSONB, JSONB\) TO anon, authenticated/);
+});
+test('wholesale policy seeds match between frontend config and RPC proposal', () => {
+  // The v2 RPC proposal seeds public.wholesale_policy with the same provisional
+  // minimums the frontend displays (src/config/wholesale.ts). Fail if the two
+  // independently maintained seeds drift apart.
+  const config = src('src/config/wholesale.ts');
+  const perModel = config.match(/minQuantityPerModel:\s*(\d+)/)[1];
+  const total = config.match(/minTotalQuantity:\s*(\d+)/)[1];
+  const proposal = src('docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql');
+  assert.match(proposal, new RegExp(`VALUES \\(1, ${perModel}, ${total}\\)`));
+});
+
+test('wholesale item cap matches between frontend config and RPC proposal', () => {
+  // The v2 RPC proposal raises the per-request item cap to
+  // wholesaleLimits.maxItemsPerRequest so a quotation can hold every catalog
+  // model. Fail if the frontend config and the proposal drift apart.
+  const config = src('src/config/wholesale.ts');
+  const maxItems = config.match(/maxItemsPerRequest:\s*(\d+)/)[1];
+  const proposal = src('docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql');
+  assert.match(proposal, new RegExp(`jsonb_array_length\\(p_payload->'items'\\) > ${maxItems}`));
+  // …and the cap must cover the full 41-model catalog with headroom.
+  assert.ok(Number(maxItems) >= 41, `maxItemsPerRequest ${maxItems} cannot cover the 41-model catalog`);
 });

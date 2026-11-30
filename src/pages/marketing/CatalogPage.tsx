@@ -6,39 +6,63 @@ import MarketingShell from "@/components/marketing/MarketingShell";
 import PlaceholderVisual from "@/components/marketing/PlaceholderVisual";
 import QuoteButton from "@/components/QuoteButton";
 import { OFFERING_DIRECTIONS } from "@/content/offerings";
-import { STEM_MODELS, stemInquiryPath } from "@/content/stems";
+import {
+  WHOLESALE_MODELS,
+  WHOLESALE_LENGTHS,
+  filterWholesaleModels,
+  type WholesaleSort,
+} from "@/content/wholesale-catalog";
+import { formatPrice } from "@/lib/format";
+import { WHOLESALE_PRICE_DISCLAIMER, wholesaleMinimumsLine } from "@/lib/wholesale-cart";
 import { filterCatalog, loadPublicCatalog } from "@/lib/public-catalog";
+
+const SORT_OPTIONS: Array<{ value: WholesaleSort; label: string }> = [
+  { value: "id", label: "رقم الموديل" },
+  { value: "price-asc", label: "السعر: من الأقل إلى الأعلى" },
+  { value: "price-desc", label: "السعر: من الأعلى إلى الأقل" },
+  { value: "length-asc", label: "الطول: من الأقصر إلى الأطول" },
+  { value: "length-desc", label: "الطول: من الأطول إلى الأقصر" },
+];
 
 export default function CatalogPage() {
   const [params, setParams] = useSearchParams();
-  const [sort, setSort] = useState<"name" | "newest">("name");
+  const [sort, setSort] = useState<WholesaleSort>("id");
+  const [lengthCm, setLengthCm] = useState<number | null>(null);
   const search = params.get("search") ?? "";
   const category = params.get("category") ?? "";
   const catalog = useQuery({ queryKey: ["public-catalog"], queryFn: loadPublicCatalog });
 
   const products = useMemo(
-    () => filterCatalog(catalog.data?.products ?? [], { search, category, sort }),
-    [catalog.data, search, category, sort],
+    () => filterCatalog(catalog.data?.products ?? [], { search, category, sort: "name" }),
+    [catalog.data, search, category],
   );
 
-  const stems = useMemo(() => {
-    const q = search.trim();
-    return STEM_MODELS.filter((item) => !q || `${item.title} ${item.descriptor}`.includes(q));
-  }, [search]);
+  const models = useMemo(
+    () => filterWholesaleModels(WHOLESALE_MODELS, { search, lengthCm, sort }),
+    [search, lengthCm, sort],
+  );
 
   return (
     <MarketingShell>
-      <Seo title="البكّارات الخشبية" description="نماذج بكّارات خشبية حقيقية من ورشة منجور في كربلاء. السعر والتوفر بعد التأكيد." path="/products" />
+      <Seo
+        title="كتالوج الجملة"
+        description="كتالوج بكّارات منجور الخشبية للجملة: 41 موديلاً موثقاً بأطوال وأسعار أولية بالدينار العراقي. الأسعار قابلة للتفاوض حسب الكميات."
+        path="/products"
+      />
       <div className="container py-10">
-        <h1 className="text-3xl font-extrabold text-manjoor-walnut">البكّارات الخشبية</h1>
+        <h1 className="text-3xl font-extrabold text-manjoor-walnut">كتالوج الجملة — بكّارات منجور</h1>
         <p className="mt-2 max-w-2xl text-sm leading-7">
-          الإنتاج الحالي للورشة. الأسماء مؤقتة. لا خصومات مصطنعة ولا ادّعاء مخزون.
+          نماذج موثقة من إنتاج ورشة منجور في كربلاء، بصور حقيقية وأطوال وأسعار أولية للقطعة.
         </p>
+        <p className="mt-2 max-w-2xl text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_PRICE_DISCLAIMER}</p>
+        <p className="mt-1 max-w-2xl text-xs leading-6 text-manjoor-charcoal/60">{wholesaleMinimumsLine()}</p>
+
         <form className="mt-6 flex flex-col gap-3 sm:flex-row" onSubmit={(event) => event.preventDefault()}>
           <label className="flex-1 text-sm">
-            بحث
+            بحث برقم الموديل
             <input
               className="mt-1 h-12 w-full rounded-xl border border-manjoor-sand px-3"
+              placeholder="MJ-CAT-001"
               value={search}
               onChange={(event) => {
                 const next = new URLSearchParams(params);
@@ -49,38 +73,66 @@ export default function CatalogPage() {
             />
           </label>
           <label className="text-sm">
+            الطول
+            <select
+              className="mt-1 h-12 w-full rounded-xl border border-manjoor-sand px-3 sm:w-auto"
+              value={lengthCm == null ? "" : String(lengthCm)}
+              onChange={(event) => setLengthCm(event.target.value === "" ? null : Number(event.target.value))}
+            >
+              <option value="">كل الأطوال</option>
+              {WHOLESALE_LENGTHS.map((length) => (
+                <option key={length} value={String(length)}>{length} سم</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
             الترتيب
-            <select className="mt-1 h-12 rounded-xl border border-manjoor-sand px-3" value={sort} onChange={(event) => setSort(event.target.value === "newest" ? "newest" : "name")}>
-              <option value="name">الاسم</option>
-              <option value="newest">الأحدث</option>
+            <select
+              className="mt-1 h-12 w-full rounded-xl border border-manjoor-sand px-3 sm:w-auto"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as WholesaleSort)}
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
             </select>
           </label>
         </form>
 
-        {stems.length > 0 && (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {stems.map((item) => (
-              <article key={item.slug} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
-                <Link to={`/products/${item.slug}`}>
-                  <img src={item.image} alt={item.title} className="aspect-[4/5] w-full object-cover" />
-                  <h2 className="px-4 pt-4 font-bold">{item.title}</h2>
-                </Link>
-                <p className="px-4 pt-2 text-sm leading-7 text-manjoor-charcoal/75">{item.descriptor}</p>
-                <p className="px-4 text-sm">السعر بعد التأكيد</p>
-                <Link to={stemInquiryPath(item.slug)} className="m-4 mt-auto rounded-full bg-manjoor-walnut px-4 py-3 text-center text-sm font-bold text-manjoor-sand">
-                  استفسر عن هذا الموديل
-                </Link>
-              </article>
-            ))}
-          </div>
-        )}
+        {models.length === 0 && <p className="mt-8 text-sm">لا توجد موديلات مطابقة للبحث أو التصفية الحالية.</p>}
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {models.map((model) => (
+            <article key={model.id} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
+              <Link to={`/products/${model.slug}`}>
+                <img src={model.image} alt={model.title} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                <h2 className="px-4 pt-4 font-bold">{model.title}</h2>
+              </Link>
+              <p className="px-4 pt-1 text-sm text-manjoor-charcoal/75">الطول: {model.lengthCm} سم</p>
+              <p className="px-4 pt-1 text-sm font-bold">{formatPrice(model.priceIqd)}</p>
+              <p className="px-4 text-xs text-manjoor-charcoal/60">سعر أولي للقطعة — قابل للتفاوض حسب الكمية</p>
+              <div className="m-4 mt-auto">
+                <QuoteButton
+                  showQuantity
+                  product={{
+                    productId: model.productId,
+                    slug: model.slug,
+                    name: model.title,
+                    imageUrl: model.image,
+                    unitPriceIqd: model.priceIqd,
+                  }}
+                />
+              </div>
+            </article>
+          ))}
+        </div>
 
-        <div className="mt-10 flex gap-2 overflow-x-auto pb-2">
+        <h2 className="mt-14 text-xl font-extrabold text-manjoor-walnut">منتجات معتمدة أخرى</h2>
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
           <button type="button" className={`shrink-0 rounded-full px-4 py-2 text-sm ${category === "" ? "bg-manjoor-walnut text-manjoor-sand" : "bg-white"}`} onClick={() => {
             const next = new URLSearchParams(params);
             next.delete("category");
             setParams(next);
-          }}>منتجات معتمدة أخرى</button>
+          }}>الكل</button>
           {OFFERING_DIRECTIONS.filter((item) => item.slug !== "custom").map((item) => (
             <button key={item.slug} type="button" className={`shrink-0 rounded-full px-4 py-2 text-sm ${category === item.slug ? "bg-manjoor-walnut text-manjoor-sand" : "bg-white"}`} onClick={() => {
               const next = new URLSearchParams(params);
@@ -104,9 +156,9 @@ export default function CatalogPage() {
                 <h2 className="mt-3 font-bold">{product.name}</h2>
               </Link>
               <p className="text-sm text-manjoor-charcoal/70">{product.material ?? "الخامة تُؤكد مع العرض"}</p>
-              <p className="text-sm">{product.pricePublic && product.price != null ? `${product.price.toLocaleString("ar-IQ")} د.ع` : "السعر بعد التأكيد"}</p>
+              <p className="text-sm">{product.pricePublic && product.price != null ? formatPrice(product.price) : "السعر بعد التأكيد"}</p>
               <div className="mt-3">
-                <QuoteButton product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null }} showQuantity />
+                <QuoteButton product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null, unitPriceIqd: product.pricePublic && product.price != null ? product.price : null }} showQuantity />
               </div>
             </article>
           ))}

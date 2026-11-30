@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ZodError } from "zod";
 import Seo from "@/components/Seo";
@@ -6,6 +6,15 @@ import WhatsAppCta from "@/components/WhatsAppCta";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import ContactFields from "@/components/marketing/ContactFields";
 import { useQuoteStore } from "@/lib/quote-store";
+import { useWholesalePolicy } from "@/lib/wholesale-policy";
+import {
+  assessWholesaleCart,
+  estimatedSubtotalLine,
+  remainingToTotalLine,
+  wholesaleIssueLine,
+  wholesaleMinimumsLine,
+  WHOLESALE_PRICE_DISCLAIMER,
+} from "@/lib/wholesale-cart";
 import { emptyContact, LeadSubmissionDisabledError, quoteRequestSchema, submitQuoteRequest, zodFieldErrors, type ContactDraft } from "@/lib/leads";
 import { claimSubmission, releaseSubmission, submissionKey } from "@/lib/submission-guard";
 import { trackEvent } from "@/lib/analytics";
@@ -20,9 +29,38 @@ export default function RequestQuotePage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "disabled" | "duplicate" | "error" | "saved">("idle");
   const [reference, setReference] = useState("");
+  // Effective minimums: database policy when readable, mirrored config otherwise.
+  // Validation and display always use what the RPC will enforce.
+  const { policy } = useWholesalePolicy();
+
+  const assessment = useMemo(
+    () =>
+      assessWholesaleCart(
+        items.map((item) => ({
+          modelId: item.productId,
+          name: item.name,
+          quantity: item.quantity,
+          unitPriceIqd: item.unitPriceIqd,
+        })),
+        policy,
+      ),
+    [items, policy],
+  );
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // Defense in depth: the button is disabled for ineligible carts, and the
+    // same reusable rules re-check here so a crafted request cannot bypass them.
+    if (!assessment.isEligible) {
+      const firstIssue = assessment.issues[0];
+      setErrors({
+        items: firstIssue
+          ? wholesaleIssueLine(firstIssue)
+          : remainingToTotalLine(assessment.remainingToTotalMinimum),
+      });
+      setStatus("idle");
+      return;
+    }
     const payload = {
       ...draft,
       items: items.map((item) => ({ productId: item.productId, name: item.name, quantity: item.quantity })),
@@ -62,28 +100,61 @@ export default function RequestQuotePage() {
       <div className="container max-w-3xl py-10">
         <h1 className="text-3xl font-extrabold text-manjoor-walnut">طلب عرض سعر</h1>
         <p className="mt-2 text-sm leading-7">قائمة استفسار بالكميات. لا تُنشئ طلباً مدفوعاً ولا تخصم مخزوناً.</p>
+        <p className="mt-2 text-sm leading-7">{wholesaleMinimumsLine(policy)}</p>
         {items.length === 0 ? (
           <p className="mt-6 rounded-2xl bg-white p-6">
             لا توجد منتجات في الطلب. <Link to="/products" className="font-bold text-manjoor-walnut underline">استعرض البكّارات</Link>
           </p>
         ) : (
-          <ul className="mt-6 space-y-3">
-            {items.map((item) => (
-              <li key={item.productId} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4">
-                <Link to={`/products/${item.slug}`} className="font-bold">{item.name}</Link>
-                <label className="text-sm">
-                  الكمية
-                  <input className="mr-2 h-10 w-20 rounded-lg border px-2" type="number" min={1} value={item.quantity} aria-label={`كمية ${item.name}`} onChange={(event) => setQuantity(item.productId, Number(event.target.value))} />
-                </label>
-                <button type="button" className="text-sm text-destructive" onClick={() => removeItem(item.productId)}>حذف</button>
-              </li>
+          <>
+            <ul className="mt-6 space-y-3">
+              {items.map((item) => (
+                <li key={item.productId} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4">
+                  <Link to={`/products/${item.slug}`} className="font-bold">{item.name}</Link>
+                  <label className="text-sm">
+                    الكمية
+                    <input
+                      className="mr-2 h-10 w-20 rounded-lg border px-2"
+                      type="number"
+                      min={policy.minQuantityPerModel}
+                      value={item.quantity}
+                      aria-label={`كمية ${item.name}`}
+                      onChange={(event) => setQuantity(item.productId, Number(event.target.value))}
+                    />
+                  </label>
+                  <button type="button" className="text-sm text-destructive" onClick={() => removeItem(item.productId)}>حذف</button>
+                </li>
+              ))}
+            </ul>
+            {assessment.issues.map((issue, index) => (
+              <p key={index} className="mt-3 text-sm font-bold text-destructive" role="alert">{wholesaleIssueLine(issue)}</p>
             ))}
-          </ul>
+            {!assessment.meetsTotalMinimum && (
+              <p className="mt-2 text-sm font-bold text-manjoor-charcoal/80" role="status">
+                {remainingToTotalLine(assessment.remainingToTotalMinimum, policy)}
+              </p>
+            )}
+            {assessment.estimatedSubtotalIqd != null && (
+              <div className="mt-4 rounded-2xl bg-white p-4">
+                <p className="text-lg font-extrabold text-manjoor-walnut">{estimatedSubtotalLine(assessment.estimatedSubtotalIqd)}</p>
+                <p className="mt-1 text-xs leading-6 text-manjoor-charcoal/70">{WHOLESALE_PRICE_DISCLAIMER}</p>
+              </div>
+            )}
+            {!assessment.isEligible && (
+              <div className="mt-4">
+                <WhatsAppCta topic="wholesale" label="للاستفسار عن كميات أصغر، تواصل عبر واتساب" variant="outline" />
+              </div>
+            )}
+          </>
         )}
         {errors.items && <p className="mt-3 text-sm text-destructive" role="alert">{errors.items}</p>}
         <form className="mt-8 space-y-4" onSubmit={submit} noValidate>
           <ContactFields value={draft} errors={errors} onChange={setDraft} />
-          <button type="submit" disabled={status === "sending" || items.length === 0} className="h-12 w-full rounded-full bg-manjoor-walnut font-bold text-manjoor-sand disabled:opacity-60">
+          <button
+            type="submit"
+            disabled={status === "sending" || items.length === 0 || !assessment.isEligible}
+            className="h-12 w-full rounded-full bg-manjoor-walnut font-bold text-manjoor-sand disabled:opacity-60"
+          >
             أرسل طلب العرض
           </button>
           {status === "disabled" && <p role="alert">لم يُحفظ الطلب على الخادم. الإرسال العام ما زال مغلقاً حتى اجتياز فحص الأمان، لذلك لا يوجد رقم مرجعي.</p>}
