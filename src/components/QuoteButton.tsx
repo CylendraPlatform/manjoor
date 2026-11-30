@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, Check } from "lucide-react";
 import { useQuoteStore, type QuoteItem } from "@/lib/quote-store";
+import { wholesalePolicy } from "@/config/wholesale";
 import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,17 +15,17 @@ interface Props {
 
 /**
  * Adds a product to the quotation request with a chosen quantity. Does NOT
- * represent a purchase.
+ * represent a purchase. The quantity selector starts at (and cannot go below)
+ * the configured wholesale per-model minimum.
  */
-export default function QuoteButton({ product, defaultQuantity = 1, showQuantity = false, className }: Props) {
+export default function QuoteButton({ product, defaultQuantity, showQuantity = false, className }: Props) {
   const addItem = useQuoteStore((s) => s.addItem);
   const inQuote = useQuoteStore((s) => s.hasItem(product.productId));
-  const [qty, setQty] = useState(defaultQuantity);
+  const [qty, setQty] = useState(defaultQuantity ?? wholesalePolicy.minQuantityPerModel);
 
   const add = () => {
-    const quantity = Math.max(1, Math.floor(qty) || 1);
-    addItem(product, quantity);
-    trackEvent("add_to_quote", { product_id: product.productId, quantity });
+    addItem(product, qty);
+    trackEvent("add_to_quote", { product_id: product.productId, quantity: qty });
   };
 
   return (
@@ -32,7 +33,7 @@ export default function QuoteButton({ product, defaultQuantity = 1, showQuantity
       {showQuantity && (
         <input
           type="number"
-          min={1}
+          min={wholesalePolicy.minQuantityPerModel}
           value={qty}
           onChange={(e) => setQty(Number(e.target.value))}
           aria-label="الكمية"

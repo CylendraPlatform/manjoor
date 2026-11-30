@@ -115,7 +115,7 @@ export default function ProductPage() {
               <div className="mt-6 flex flex-col gap-3">
                 <QuoteButton
                   showQuantity
-                  product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null }}
+                  product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null, unitPriceIqd: product.pricePublic && product.price != null ? product.price : null }}
                 />
                 <WhatsAppCta topic="product" model={product.slug} productName={product.name} productRef={product.slug} label="اسأل عن هذا المنتج" />
               </div>

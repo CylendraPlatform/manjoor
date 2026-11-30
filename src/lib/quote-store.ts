@@ -1,16 +1,23 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { wholesalePolicy } from "@/config/wholesale";
 
 /**
  * Quotation cart — DISTINCT from the direct-purchase cart (`cart-store.ts`).
  * A quotation request captures products + desired quantities for a sales
  * inquiry. It is never a completed purchase.
+ *
+ * New lines start at the configured wholesale per-model minimum
+ * (`wholesalePolicy.minQuantityPerModel`); the wholesale rules themselves are
+ * assessed in `src/lib/wholesale-cart.ts`.
  */
 export interface QuoteItem {
   productId: string;
   slug: string;
   name: string;
   imageUrl: string | null;
+  /** Per-piece price in IQD captured when the line was added (null when unconfirmed). */
+  unitPriceIqd?: number | null;
   quantity: number;
 }
 
@@ -31,8 +38,8 @@ export const useQuoteStore = create<QuoteStore>()(
   persist(
     (set, get) => ({
       items: [],
-      addItem: (item, quantity = 1) => {
-        const qty = Math.max(MIN_QTY, Math.floor(quantity) || MIN_QTY);
+      addItem: (item, quantity = wholesalePolicy.minQuantityPerModel) => {
+        const qty = Math.max(MIN_QTY, Math.floor(quantity) || wholesalePolicy.minQuantityPerModel);
         set((state) => {
           const existing = state.items.find((i) => i.productId === item.productId);
           if (existing) {

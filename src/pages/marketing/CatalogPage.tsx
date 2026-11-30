@@ -106,7 +106,7 @@ export default function CatalogPage() {
               <p className="text-sm text-manjoor-charcoal/70">{product.material ?? "الخامة تُؤكد مع العرض"}</p>
               <p className="text-sm">{product.pricePublic && product.price != null ? `${product.price.toLocaleString("ar-IQ")} د.ع` : "السعر بعد التأكيد"}</p>
               <div className="mt-3">
-                <QuoteButton product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null }} showQuantity />
+                <QuoteButton product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null, unitPriceIqd: product.pricePublic && product.price != null ? product.price : null }} showQuantity />
               </div>
             </article>
           ))}
