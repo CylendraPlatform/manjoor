@@ -81,3 +81,15 @@ test('wholesale policy seeds match between frontend config and RPC proposal', ()
   const proposal = src('docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql');
   assert.match(proposal, new RegExp(`VALUES \\(1, ${perModel}, ${total}\\)`));
 });
+
+test('wholesale item cap matches between frontend config and RPC proposal', () => {
+  // The v2 RPC proposal raises the per-request item cap to
+  // wholesaleLimits.maxItemsPerRequest so a quotation can hold every catalog
+  // model. Fail if the frontend config and the proposal drift apart.
+  const config = src('src/config/wholesale.ts');
+  const maxItems = config.match(/maxItemsPerRequest:\s*(\d+)/)[1];
+  const proposal = src('docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql');
+  assert.match(proposal, new RegExp(`jsonb_array_length\\(p_payload->'items'\\) > ${maxItems}`));
+  // …and the cap must cover the full 41-model catalog with headroom.
+  assert.ok(Number(maxItems) >= 41, `maxItemsPerRequest ${maxItems} cannot cover the 41-model catalog`);
+});

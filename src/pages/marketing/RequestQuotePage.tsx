@@ -6,7 +6,7 @@ import WhatsAppCta from "@/components/WhatsAppCta";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import ContactFields from "@/components/marketing/ContactFields";
 import { useQuoteStore } from "@/lib/quote-store";
-import { wholesalePolicy } from "@/config/wholesale";
+import { useWholesalePolicy } from "@/lib/wholesale-policy";
 import {
   assessWholesaleCart,
   estimatedSubtotalLine,
@@ -29,6 +29,9 @@ export default function RequestQuotePage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "disabled" | "duplicate" | "error" | "saved">("idle");
   const [reference, setReference] = useState("");
+  // Effective minimums: database policy when readable, mirrored config otherwise.
+  // Validation and display always use what the RPC will enforce.
+  const { policy } = useWholesalePolicy();
 
   const assessment = useMemo(
     () =>
@@ -39,8 +42,9 @@ export default function RequestQuotePage() {
           quantity: item.quantity,
           unitPriceIqd: item.unitPriceIqd,
         })),
+        policy,
       ),
-    [items],
+    [items, policy],
   );
 
   const submit = async (event: React.FormEvent) => {
@@ -96,7 +100,7 @@ export default function RequestQuotePage() {
       <div className="container max-w-3xl py-10">
         <h1 className="text-3xl font-extrabold text-manjoor-walnut">طلب عرض سعر</h1>
         <p className="mt-2 text-sm leading-7">قائمة استفسار بالكميات. لا تُنشئ طلباً مدفوعاً ولا تخصم مخزوناً.</p>
-        <p className="mt-2 text-sm leading-7">{wholesaleMinimumsLine()}</p>
+        <p className="mt-2 text-sm leading-7">{wholesaleMinimumsLine(policy)}</p>
         {items.length === 0 ? (
           <p className="mt-6 rounded-2xl bg-white p-6">
             لا توجد منتجات في الطلب. <Link to="/products" className="font-bold text-manjoor-walnut underline">استعرض البكّارات</Link>
@@ -112,7 +116,7 @@ export default function RequestQuotePage() {
                     <input
                       className="mr-2 h-10 w-20 rounded-lg border px-2"
                       type="number"
-                      min={wholesalePolicy.minQuantityPerModel}
+                      min={policy.minQuantityPerModel}
                       value={item.quantity}
                       aria-label={`كمية ${item.name}`}
                       onChange={(event) => setQuantity(item.productId, Number(event.target.value))}
@@ -127,7 +131,7 @@ export default function RequestQuotePage() {
             ))}
             {!assessment.meetsTotalMinimum && (
               <p className="mt-2 text-sm font-bold text-manjoor-charcoal/80" role="status">
-                {remainingToTotalLine(assessment.remainingToTotalMinimum)}
+                {remainingToTotalLine(assessment.remainingToTotalMinimum, policy)}
               </p>
             )}
             {assessment.estimatedSubtotalIqd != null && (

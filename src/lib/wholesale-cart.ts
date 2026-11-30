@@ -1,4 +1,4 @@
-import { wholesalePolicy, type WholesalePolicy } from "@/config/wholesale";
+import { wholesaleLimits, wholesalePolicy, type WholesalePolicy } from "@/config/wholesale";
 import { formatPrice } from "@/lib/format";
 
 /**
@@ -119,4 +119,9 @@ export function remainingToTotalLine(remaining: number, policy: WholesalePolicy 
 
 export function estimatedSubtotalLine(subtotalIqd: number): string {
   return `المجموع التقديري: ${formatPrice(subtotalIqd)}`;
+}
+
+/** Shown when the cart already holds the maximum number of distinct models. */
+export function cartItemLimitLine(limit: number = wholesaleLimits.maxItemsPerRequest): string {
+  return `الحد الأقصى لعدد الموديلات في طلب واحد: ${arNum(limit)}. أرسل هذا الطلب أولاً ثم ابدأ طلباً جديداً.`;
 }

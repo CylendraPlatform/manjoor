@@ -1,7 +1,8 @@
--- MANJOOR Phase 04 — rollback for import_products.sql.
+-- MANJOOR Phase 04 — rollback for import_products.sql (DESTRUCTIVE variant).
 -- REVIEW ONLY — run only if the import must be undone, and only BEFORE any
 -- wholesale request references these products (lead_items.product_id FK would
--- block deletion once requests exist).
+-- block deletion once requests exist). AFTER requests exist, use
+-- rollback_products_safe.sql instead (unpublish, keep history).
 
 BEGIN;
 

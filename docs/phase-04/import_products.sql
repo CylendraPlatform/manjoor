@@ -1,33 +1,36 @@
 -- MANJOOR Phase 04 — import of the 41 verified wholesale products.
 -- REVIEW ONLY — do NOT apply without explicit owner approval.
--- Target project: ovkhxhuucxisevuvmuoz (public schema, live tables verified EMPTY 2026-11-30).
--- Idempotent: re-running performs no changes (ON CONFLICT DO NOTHING on id and slug).
+-- Target project: ovkhxhuucxisevuvmuoz. Fresh read-only preflight 2026-11-30:
+-- public.products = 0 rows, public.categories = 0 rows (public.leads has 9
+-- pre-existing rows which this script never touches); 17 products columns
+-- match supabase/migrations/20261119200000_manjoor_public_leads.sql exactly.
+-- Idempotent: re-running performs no changes (ON CONFLICT DO NOTHING) and the
+-- reconciliation below still passes because it compares live rows against the
+-- approved source records.
 -- Source dataset: docs/catalog/PRODUCT_CATALOG_REVIEW.json (all rows VERIFIED;
 -- MJ-CAT-022/023 owner-confirmed via WhatsApp screenshot 2026-11-30).
 -- Prices are per-piece IQD, preliminary and negotiable by quantity. Only factual
 -- attributes are written (name, slug, price, length); description/material/finishes/
 -- moq/stock/lead_time stay NULL — nothing is invented.
+--
+-- The expected dataset is staged in a temp table and reused for both the INSERT
+-- and the reconciliation, so the two can never drift apart.
 
 BEGIN;
 
--- 1) Category (idempotent by unique slug).
-INSERT INTO public.categories (name, slug)
-VALUES ('بكارات خشبية', 'bakarat-khashabiya')
-ON CONFLICT (slug) DO NOTHING;
+-- 0) Stage the approved dataset (ids from docs/catalog/uuid-map.json so the
+--    frontend static catalog resolves the same productId before and after).
+CREATE TEMP TABLE _manjoor_expected_products (
+    id UUID PRIMARY KEY,
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    price NUMERIC NOT NULL,
+    images TEXT[] NOT NULL,
+    dimensions TEXT NOT NULL
+) ON COMMIT DROP;
 
--- 2) Products. Explicit ids come from docs/catalog/uuid-map.json so that the
--- frontend static catalog (src/content/wholesale-catalog.ts) resolves the same
--- productId before and after this import.
-INSERT INTO public.products (
-    id, name, slug, description, price, images, category_id,
-    is_active, public_approved, price_public,
-    stock, material, dimensions, finishes, moq, lead_time
-)
-SELECT
-    p.id, p.name, p.slug, NULL, p.price, p.images, c.id,
-    true, true, true,
-    NULL, NULL, p.dimensions, NULL, NULL, NULL
-FROM (VALUES
+INSERT INTO _manjoor_expected_products (id, name, slug, price, images, dimensions)
+VALUES
     ('2cff2ae6-3e91-49db-a68f-98a9b73e4097'::uuid, 'بكار خشبي — MJ-CAT-001', 'mj-cat-001', 15000, ARRAY['/products/mj-cat-001.jpg'], 'الطول: 50 سم'),
     ('c09cc28f-b0e2-47b6-b17d-db4d1216b705'::uuid, 'بكار خشبي — MJ-CAT-002', 'mj-cat-002', 35000, ARRAY['/products/mj-cat-002.jpg'], 'الطول: 60 سم'),
     ('3e5f7b3c-4366-4ce6-843e-6c39f106b6a3'::uuid, 'بكار خشبي — MJ-CAT-003', 'mj-cat-003', 25000, ARRAY['/products/mj-cat-003.jpg'], 'الطول: 50 سم'),
@@ -69,8 +72,64 @@ FROM (VALUES
     ('4ee028ad-91d7-42d5-993f-db49393a669d'::uuid, 'بكار خشبي — MJ-CAT-039', 'mj-cat-039', 15000, ARRAY['/products/mj-cat-039.jpg'], 'الطول: 50 سم'),
     ('3c1ec753-64df-430c-bf10-e6dfb033e7a6'::uuid, 'بكار خشبي — MJ-CAT-040', 'mj-cat-040', 15000, ARRAY['/products/mj-cat-040.jpg'], 'الطول: 40 سم'),
     ('9799e684-d0f8-4a9e-8483-8e702af68eb7'::uuid, 'بكار خشبي — MJ-CAT-041', 'mj-cat-041', 15000, ARRAY['/products/mj-cat-041.jpg'], 'الطول: 50 سم')
-) AS p(id, name, slug, price, images, dimensions)
+;
+
+-- 1) Category (idempotent by unique slug).
+INSERT INTO public.categories (name, slug)
+VALUES ('بكارات خشبية', 'bakarat-khashabiya')
+ON CONFLICT (slug) DO NOTHING;
+
+-- 2) Products — pure INSERTs from the staged approved dataset.
+INSERT INTO public.products (
+    id, name, slug, description, price, images, category_id,
+    is_active, public_approved, price_public,
+    stock, material, dimensions, finishes, moq, lead_time
+)
+SELECT
+    e.id, e.name, e.slug, NULL, e.price, e.images, c.id,
+    true, true, true,
+    NULL, NULL, e.dimensions, NULL, NULL, NULL
+FROM _manjoor_expected_products e
 CROSS JOIN (SELECT id FROM public.categories WHERE slug = 'bakarat-khashabiya') AS c
 ON CONFLICT DO NOTHING;
+
+-- 3) RECONCILIATION — raises before COMMIT (whole transaction rolls back)
+--    unless the database now matches the approved catalog exactly:
+--      a) every one of the 41 expected ids exists   (no insert silently skipped);
+--      b) slug, name, price, length, images match the approved source records;
+--      c) no unexpected product rows exist or were modified (verified-empty table).
+DO $$
+DECLARE
+    v_missing  INTEGER;
+    v_mismatch INTEGER;
+    v_extra    INTEGER;
+BEGIN
+    SELECT count(*) INTO v_missing
+      FROM _manjoor_expected_products e
+      LEFT JOIN public.products p ON p.id = e.id
+     WHERE p.id IS NULL;
+    IF v_missing > 0 THEN
+        RAISE EXCEPTION 'IMPORT INCOMPLETE: % expected products missing (an ON CONFLICT row was silently skipped?)', v_missing;
+    END IF;
+
+    SELECT count(*) INTO v_mismatch
+      FROM _manjoor_expected_products e
+      JOIN public.products p ON p.id = e.id
+     WHERE p.slug IS DISTINCT FROM e.slug
+        OR p.name IS DISTINCT FROM e.name
+        OR p.price IS DISTINCT FROM e.price
+        OR p.dimensions IS DISTINCT FROM e.dimensions
+        OR p.images IS DISTINCT FROM e.images;
+    IF v_mismatch > 0 THEN
+        RAISE EXCEPTION 'IMPORT MISMATCH: % products differ from the approved source records (slug/name/price/length/images)', v_mismatch;
+    END IF;
+
+    SELECT count(*) INTO v_extra
+      FROM public.products p
+     WHERE NOT EXISTS (SELECT 1 FROM _manjoor_expected_products e WHERE e.id = p.id);
+    IF v_extra > 0 THEN
+        RAISE EXCEPTION 'UNEXPECTED PRODUCT ROWS: % rows exist outside the approved import set (table was verified empty)', v_extra;
+    END IF;
+END $$;
 
 COMMIT;

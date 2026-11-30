@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useQuoteStore } from "./quote-store";
-import { wholesalePolicy } from "@/config/wholesale";
+import { wholesaleLimits, wholesalePolicy } from "@/config/wholesale";
 
 const reset = () => useQuoteStore.setState({ items: [] });
 const p = (id: string) => ({ productId: id, slug: "s-" + id, name: "P" + id, imageUrl: null });
@@ -46,5 +46,31 @@ describe("quote store (quotation cart)", () => {
   it("floors fractional quantities on add", () => {
     useQuoteStore.getState().addItem(p("a"), 2.9);
     expect(useQuoteStore.getState().items[0].quantity).toBe(2);
+  });
+
+  it(`accepts up to ${wholesaleLimits.maxItemsPerRequest} distinct models`, () => {
+    for (let i = 0; i < wholesaleLimits.maxItemsPerRequest; i++) {
+      expect(useQuoteStore.getState().addItem(p(`m${i}`))).toBe("added");
+    }
+    expect(useQuoteStore.getState().itemCount()).toBe(wholesaleLimits.maxItemsPerRequest);
+  });
+
+  it("rejects a distinct model beyond the item limit without changing the cart", () => {
+    for (let i = 0; i < wholesaleLimits.maxItemsPerRequest; i++) useQuoteStore.getState().addItem(p(`m${i}`));
+    const before = useQuoteStore.getState().items;
+    expect(useQuoteStore.getState().addItem(p("one-too-many"))).toBe("item-limit-reached");
+    expect(useQuoteStore.getState().items).toBe(before);
+    expect(useQuoteStore.getState().itemCount()).toBe(wholesaleLimits.maxItemsPerRequest);
+  });
+
+  it("still accumulates an existing model when the cart is at the item limit", () => {
+    for (let i = 0; i < wholesaleLimits.maxItemsPerRequest; i++) useQuoteStore.getState().addItem(p(`m${i}`), 5);
+    expect(useQuoteStore.getState().addItem(p("m0"), 5)).toBe("updated");
+    expect(useQuoteStore.getState().itemCount()).toBe(wholesaleLimits.maxItemsPerRequest);
+    expect(useQuoteStore.getState().items.find((i) => i.productId === "m0")?.quantity).toBe(10);
+  });
+
+  it("item limit covers the full 41-model catalog", () => {
+    expect(wholesaleLimits.maxItemsPerRequest).toBeGreaterThanOrEqual(41);
   });
 });

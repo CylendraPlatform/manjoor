@@ -73,3 +73,13 @@ Commit SHA and PR link are recorded in the final delivery message of this task (
 1. Executing `docs/phase-04/import_products.sql` on project `ovkhxhuucxisevuvmuoz`.
 2. Applying `docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql` (server-side minimums).
 3. Merge to `main` and Netlify deploy (manual, as before).
+
+---
+
+## Addendum — Final pre-release corrections (Task 1–5 of the review round)
+
+1. **Import reconciliation** — `import_products.sql` now stages the approved dataset in a temp table and runs a `DO` block before `COMMIT` that rolls back the whole transaction unless: all 41 expected UUIDs exist, slug/name/price/length/images match the approved records exactly, and no product row exists outside the import set. Fresh read-only preflight re-verified `products`/`categories` empty (17 columns matching), 9 pre-existing leads untouched.
+2. **Policy synchronization** — `src/lib/wholesale-policy.ts` fetches `public.wholesale_policy` at runtime (module-cached); database values win when readable, mirrored config fallback when unavailable/malformed (unit-tested). `RequestQuotePage` and `QuoteButton` validate and display with the effective values.
+3. **Cart item limit** — decision: raise the cap 30 → 50 (`wholesaleLimits.maxItemsPerRequest`) so one quotation can hold all 41 models (~4–5 KB payload, well under the 16 KB limit). Enforced in `quote-store` (returns `item-limit-reached` with an Arabic message), mirrored in the v2 RPC proposal, and covered by unit tests + a P0 drift guard.
+4. **Safe rollback** — `rollback_products_safe.sql` (new) unpublishes the 41 products (`is_active=false, public_approved=false`) after requests exist, preserving ids, category, leads and lead_items; includes its own in-transaction reconciliation. The destructive variant remains for pre-orders use.
+5. **Release checks** — all gates re-run: tsc clean, eslint clean, vitest 102/102 (19 files), `test:p0` 7/7, production build OK. Fresh screenshots: `release-*.png` in this directory (catalog, product detail, cart validation, per-model minimum, mobile).

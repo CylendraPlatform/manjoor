@@ -11,9 +11,12 @@
 --   - display source of truth     = src/config/wholesale.ts (mirrors the seed).
 -- A P0 smoke assertion (scripts/p0-smoke.mjs) fails if the two seeds drift.
 --
--- Compatibility: one new table; lead_items needs no new columns. The existing
--- 30-item cap and 1..100000 quantity bounds are unchanged. The RPC fails
--- closed (rejects wholesale items) if the policy row is missing.
+-- Compatibility: one new table; lead_items needs no new columns. The item cap
+-- is raised 30 → 50 so a single quotation can hold every catalog model (41),
+-- matching wholesaleLimits.maxItemsPerRequest in src/config/wholesale.ts
+-- (kept honest by scripts/p0-smoke.mjs). The 1..100000 quantity bounds and the
+-- 16 KB payload limit are unchanged — a full 41-line payload is ~4–5 KB.
+-- The RPC fails closed (rejects wholesale items) if the policy row is missing.
 -- Applying = run on project ovkhxhuucxisevuvmuoz only (never the Dukany
 -- database), after review approval.
 -- ============================================================================
@@ -84,10 +87,13 @@ BEGIN
     IF length(v_notes) > 1000 OR octet_length(coalesce(p_payload::text,'')) > 16000 THEN
         RAISE EXCEPTION 'payload too large';
     END IF;
+    -- Item cap raised from 30 to 50 (Phase 04 final review): the catalog has
+    -- 41 models and a buyer must be able to request all of them in one
+    -- quotation. Mirrors wholesaleLimits.maxItemsPerRequest (frontend config).
     IF p_source = 'quote_request' AND (
         jsonb_typeof(p_payload->'items') IS DISTINCT FROM 'array'
         OR jsonb_array_length(p_payload->'items') < 1
-        OR jsonb_array_length(p_payload->'items') > 30
+        OR jsonb_array_length(p_payload->'items') > 50
     ) THEN
         RAISE EXCEPTION 'items required';
     END IF;
