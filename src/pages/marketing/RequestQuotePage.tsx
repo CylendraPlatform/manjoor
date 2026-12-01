@@ -7,6 +7,7 @@ import MarketingShell from "@/components/marketing/MarketingShell";
 import ContactFields from "@/components/marketing/ContactFields";
 import PlaceholderVisual from "@/components/marketing/PlaceholderVisual";
 import { formatPrice } from "@/lib/format";
+import { wholesaleModelByProductId, wholesaleModelBySlug } from "@/content/wholesale-catalog";
 import { useQuoteStore } from "@/lib/quote-store";
 import { useWholesalePolicy } from "@/lib/wholesale-policy";
 import {
@@ -112,12 +113,19 @@ export default function RequestQuotePage() {
             <ul className="mt-6 space-y-3">
               {items.map((item) => {
                 const unitPrice = item.unitPriceIqd ?? null;
+                // Older saved carts may lack imageUrl: recover the authentic
+                // catalog photo by UUID, then slug, before the placeholder.
+                const resolvedImage =
+                  item.imageUrl ??
+                  wholesaleModelByProductId(item.productId)?.image ??
+                  wholesaleModelBySlug(item.slug)?.image ??
+                  null;
                 return (
                   <li key={item.productId} className="flex gap-4 rounded-2xl bg-white p-4">
                     <Link to={`/products/${item.slug}`} className="shrink-0" aria-label={item.name}>
-                      {item.imageUrl ? (
+                      {resolvedImage ? (
                         <img
-                          src={item.imageUrl}
+                          src={resolvedImage}
                           alt={item.name}
                           loading="lazy"
                           className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"

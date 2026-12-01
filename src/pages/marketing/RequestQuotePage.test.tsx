@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import RequestQuotePage from "./RequestQuotePage";
 import { formatPrice } from "@/lib/format";
 import { WHOLESALE_PRICE_DISCLAIMER } from "@/lib/wholesale-cart";
+import { WHOLESALE_MODELS } from "@/content/wholesale-catalog";
 import { useQuoteStore, type QuoteItem } from "@/lib/quote-store";
 
 const ITEMS: QuoteItem[] = [
@@ -12,8 +13,11 @@ const ITEMS: QuoteItem[] = [
   { productId: "p-002", slug: "mj-cat-002", name: "بكار خشبي — MJ-CAT-002", imageUrl: "/products/mj-cat-002.jpg", unitPriceIqd: 35000, quantity: 6 },
 ];
 
-// A pre-Phase-06 persisted cart may lack image/price metadata.
-const LEGACY_ITEM: QuoteItem = { productId: "p-003", slug: "mj-cat-003", name: "بكار خشبي — MJ-CAT-003", imageUrl: null, unitPriceIqd: null, quantity: 5 };
+const CATALOG = WHOLESALE_MODELS[0]; // MJ-CAT-001, a verified model with a real photo
+
+// A pre-Phase-06 persisted cart that lacks image/price metadata AND is not in
+// the catalog (unknown UUID + slug) — the only case that should placeholder.
+const LEGACY_ITEM: QuoteItem = { productId: "legacy-unknown-uuid", slug: "legacy-unknown", name: "بكار قديم", imageUrl: null, unitPriceIqd: null, quantity: 5 };
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -58,7 +62,26 @@ describe("RequestQuotePage visual cart (Phase 06)", () => {
     expect(screen.getByText(WHOLESALE_PRICE_DISCLAIMER)).toBeInTheDocument();
   });
 
-  it("falls back to a labeled placeholder for old carts missing an image", () => {
+  it("recovers an authentic catalog photo for an old cart item by product UUID", () => {
+    // imageUrl missing and the slug is wrong on purpose: resolution must use the UUID.
+    useQuoteStore.setState({
+      items: [{ productId: CATALOG.productId, slug: "stale-slug", name: CATALOG.title, imageUrl: null, unitPriceIqd: null, quantity: 5 }],
+    });
+    renderPage();
+    const img = screen.getByAltText(CATALOG.title) as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe(CATALOG.image);
+  });
+
+  it("recovers an authentic catalog photo for an old cart item by slug", () => {
+    useQuoteStore.setState({
+      items: [{ productId: "unknown-uuid", slug: CATALOG.slug, name: CATALOG.title, imageUrl: null, unitPriceIqd: null, quantity: 5 }],
+    });
+    renderPage();
+    const img = screen.getByAltText(CATALOG.title) as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe(CATALOG.image);
+  });
+
+  it("falls back to a labeled placeholder only when the item is not in the catalog", () => {
     useQuoteStore.setState({ items: [LEGACY_ITEM] });
     renderPage();
     expect(screen.getByRole("img", { name: "بانتظار صورة معتمدة" })).toBeInTheDocument();
