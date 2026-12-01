@@ -135,7 +135,7 @@ export default function HomePage() {
           <p className="mt-3 max-w-2xl leading-8">
             استفسار الجملة للكميات والموديلات. التسليم والسعر يُحددان بعد التأكيد، وليسا تغطية معلنة.
           </p>
-          <Link to="/wholesale" className="mt-6 inline-block rounded-full bg-manjoor-walnut px-6 py-3 font-bold text-manjoor-sand">
+          <Link to="/request-quote" className="mt-6 inline-block rounded-full bg-manjoor-walnut px-6 py-3 font-bold text-manjoor-sand">
             اطلب عرض سعر جملة
           </Link>
         </div>
@@ -163,7 +163,7 @@ export default function HomePage() {
             أرسل الموديل أو المقاس أو الفكرة. الحفظ استفسار عبر النظام المعتمد، وليس عملية شراء.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link to="/wholesale" className="rounded-full bg-manjoor-brass px-6 py-3 text-center font-bold text-manjoor-charcoal">
+            <Link to="/request-quote" className="rounded-full bg-manjoor-brass px-6 py-3 text-center font-bold text-manjoor-charcoal">
               اطلب عرض سعر
             </Link>
             <Link to="/custom-orders#custom-inquiry" className="rounded-full border border-manjoor-sand px-6 py-3 text-center font-bold">
