@@ -83,7 +83,7 @@ function MarketingHeader() {
               className="hidden px-3 py-2 text-sm shadow-none lg:inline-flex"
             />
           )}
-          <Link to="/wholesale" className={ctaClass}>
+          <Link to="/request-quote" className={ctaClass}>
             اطلب عرض سعر{count > 0 ? ` (${count})` : ""}
           </Link>
           <button
