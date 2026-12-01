@@ -149,10 +149,9 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
           </div>
         </footer>
         {isWhatsAppConfigured() && (
-          // Lifted above the mobile bottom bar; unchanged on desktop (lg).
-          <div
-            className="fixed left-4 z-30 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-4"
-          >
+          // Desktop only: the mobile bottom bar + contact card replace it, so it
+          // never obstructs mobile content. Unchanged on desktop (lg+).
+          <div className="fixed bottom-4 left-4 z-40 hidden lg:block">
             <WhatsAppCta label="واتساب" />
           </div>
         )}

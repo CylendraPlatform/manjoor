@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 import { ZodError } from "zod";
 import Seo from "@/components/Seo";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import ContactFields from "@/components/marketing/ContactFields";
 import WhatsAppCta from "@/components/WhatsAppCta";
+import { isWhatsAppConfigured } from "@/lib/whatsapp";
 import { brand } from "@/config/brand";
 import {
   contactLeadSchema,
@@ -61,6 +63,24 @@ export default function ContactPage() {
         <h1 className="text-3xl font-extrabold text-manjoor-walnut">تواصل معنا</h1>
         <p className="mt-3 leading-8">المكان: {brand.originAr}. العنوان التفصيلي لم يُعتمد بعد للنشر.</p>
         <p className="mt-3">{phoneReady ? `الهاتف: ${brand.contact.phone}` : "رقم الهاتف الرسمي لم يُضف في الإعدادات بعد، لذلك لا نعرض رقماً هنا."}</p>
+        {/* Mobile-only: immediate WhatsApp access above the form. Desktop layout is unchanged. */}
+        {isWhatsAppConfigured() && (
+          <div className="lg:hidden">
+            <div className="mt-6 rounded-3xl border border-[#25D366]/40 bg-white p-5">
+              <div className="flex items-center gap-2 text-manjoor-walnut">
+                <MessageCircle size={22} className="text-[#25D366]" aria-hidden="true" />
+                <h2 className="text-lg font-extrabold">تواصل مباشرة عبر واتساب</h2>
+              </div>
+              <p className="mt-2 text-sm leading-7 text-manjoor-charcoal/80">للاستفسارات وطلبات الجملة والتصنيع الخاص</p>
+              <WhatsAppCta topic="general" label="افتح محادثة واتساب" className="mt-4 w-full justify-center" />
+            </div>
+            <div className="my-6 flex items-center gap-3 text-xs text-manjoor-charcoal/60">
+              <span className="h-px flex-1 bg-manjoor-sand" aria-hidden="true" />
+              أو أرسل استفسارك من الموقع
+              <span className="h-px flex-1 bg-manjoor-sand" aria-hidden="true" />
+            </div>
+          </div>
+        )}
         <form className="mt-8 space-y-4 rounded-3xl bg-white p-6" onSubmit={submit} noValidate>
           <label className="block text-sm font-medium">
             الرسالة
