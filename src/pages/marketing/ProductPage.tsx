@@ -7,6 +7,7 @@ import PlaceholderVisual from "@/components/marketing/PlaceholderVisual";
 import Lightbox from "@/components/marketing/Lightbox";
 import QuoteButton from "@/components/QuoteButton";
 import WhatsAppCta from "@/components/WhatsAppCta";
+import CommercialInfo from "@/components/marketing/CommercialInfo";
 import { brand } from "@/config/brand";
 import { stemBySlug, stemInquiryPath } from "@/content/stems";
 import { wholesaleModelBySlug } from "@/content/wholesale-catalog";
@@ -178,6 +179,7 @@ export default function ProductPage() {
             </div>
           </div>
         )}
+        {(stem || model || product) && <CommercialInfo />}
       </div>
       <Lightbox src={active} alt={product?.name ?? model?.title ?? "صورة"} onClose={() => setActive(null)} />
     </MarketingShell>
