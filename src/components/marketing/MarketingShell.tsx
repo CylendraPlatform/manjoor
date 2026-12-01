@@ -5,6 +5,7 @@ import { brand } from "@/config/brand";
 import { useQuoteStore } from "@/lib/quote-store";
 import { captureAttribution, trackEvent } from "@/lib/analytics";
 import BrandMark from "@/components/marketing/BrandMark";
+import MarketingBottomNav from "@/components/marketing/MarketingBottomNav";
 import WhatsAppCta from "@/components/WhatsAppCta";
 import { isWhatsAppConfigured } from "@/lib/whatsapp";
 import { HeroChromeProvider } from "@/components/marketing/HeroChrome";
@@ -123,7 +124,8 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
     <HeroChromeProvider overlay={pathname === "/"}>
       <div className="min-h-screen overflow-x-hidden bg-[#f7f1e8] text-manjoor-charcoal">
         <MarketingHeader />
-        <main>{children}</main>
+        {/* Mobile bottom bar overlays content; pad main so nothing is hidden behind it. */}
+        <main className="pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
         <footer className="mt-16 border-t border-manjoor-sand bg-manjoor-charcoal text-manjoor-sand">
           <div className="container grid gap-6 py-10 md:grid-cols-3">
             <div>
@@ -147,10 +149,14 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
           </div>
         </footer>
         {isWhatsAppConfigured() && (
-          <div className="fixed bottom-4 left-4 z-40">
+          // Lifted above the mobile bottom bar; unchanged on desktop (lg).
+          <div
+            className="fixed left-4 z-30 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-4"
+          >
             <WhatsAppCta label="واتساب" />
           </div>
         )}
+        <MarketingBottomNav />
       </div>
     </HeroChromeProvider>
   );
