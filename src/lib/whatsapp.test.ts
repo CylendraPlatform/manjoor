@@ -6,19 +6,21 @@ import {
   toWaNumber,
 } from "./whatsapp";
 
-const TEST_NUMBER = "9647871857930";
+// Official MANJOOR number (owner-confirmed); WhatsApp activation is pending but
+// the format must still normalize correctly ahead of the switch.
+const TEST_NUMBER = "9647749455485";
 
 describe("WhatsApp number normalization", () => {
   it("strips non-digits", () => {
-    expect(toWaNumber("+964 787-185-7930")).toBe("9647871857930");
+    expect(toWaNumber("+964 774-945-5485")).toBe("9647749455485");
   });
 
   it("converts a local Iraqi 07 number to wa.me format", () => {
-    expect(normalizeBusinessWhatsApp("07871857930")).toBe(TEST_NUMBER);
+    expect(normalizeBusinessWhatsApp("07749455485")).toBe(TEST_NUMBER);
   });
 
-  it("accepts the international test number", () => {
-    expect(normalizeBusinessWhatsApp("+9647871857930")).toBe(TEST_NUMBER);
+  it("accepts the international number", () => {
+    expect(normalizeBusinessWhatsApp("+9647749455485")).toBe(TEST_NUMBER);
   });
 
   it("rejects empty or non-Iraqi values", () => {

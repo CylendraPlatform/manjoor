@@ -4,8 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ContactPage from "./ContactPage";
 
-// A real, normalizable Iraqi business number so isWhatsAppConfigured() is true.
-const BUSINESS = "9647871857930";
+// The official MANJOOR number, normalizable so isWhatsAppConfigured() is true.
+const BUSINESS = "9647749455485";
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
