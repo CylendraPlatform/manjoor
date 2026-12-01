@@ -71,7 +71,7 @@ export default function WholesalePage() {
       <div className="container max-w-3xl py-10">
         <h1 className="text-3xl font-extrabold text-manjoor-walnut">تجهيز للجملة</h1>
         <p className="mt-3 leading-8">
-          للتجار والموزعين وأصحاب المحلات. نراجع المنتجات المعتمدة والكميات المطلوبة ثم نعود بالسعر والتوفر. لا نعلن عن طاقة إنتاج أو تغطية توصيل قبل تأكيدها.
+          للتجار والموزعين وأصحاب المحلات. نراجع المنتجات المعتمدة والكميات المطلوبة ثم نعود بالسعر والتوفر. التوصيل متاح لجميع المحافظات العراقية حسب التنسيق مع شركة التوصيل، وتُرتَّب تفاصيله بعد مراجعة الطلب. لا نعلن عن طاقة إنتاج غير مؤكدة.
         </p>
         <section className="mt-6 rounded-3xl bg-white p-6" aria-label="شروط الجملة">
           <h2 className="text-xl font-extrabold text-manjoor-walnut">شروط الجملة</h2>

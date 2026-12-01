@@ -2,6 +2,7 @@ import Seo from "@/components/Seo";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import WhatsAppCta from "@/components/WhatsAppCta";
 import { wholesaleMinimumsLine } from "@/lib/wholesale-cart";
+import { useWholesalePolicy } from "@/lib/wholesale-policy";
 import {
   COMMERCIAL_CUSTOMER_DESIGNS,
   COMMERCIAL_DELIVERY,
@@ -26,7 +27,7 @@ interface FaqItem {
  * (see src/content/commercial-info.ts). No invented coverage, dates or
  * capacity promises.
  */
-const FAQ_ITEMS: readonly FaqItem[] = [
+const STATIC_FAQ_ITEMS: readonly FaqItem[] = [
   {
     q: "ما خامة منتجات منجور؟",
     a: `الخامة: ${COMMERCIAL_MATERIAL}`,
@@ -59,13 +60,21 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     q: "هل توجد تصاميم غير المعروضة في الكتالوج؟",
     a: COMMERCIAL_MORE_DESIGNS,
   },
-  {
-    q: "ما الحد الأدنى لطلب الجملة؟",
-    a: `${wholesaleMinimumsLine()} هذه القيم مؤقتة وقابلة للمراجعة مع الورشة.`,
-  },
 ];
 
 export default function FaqPage() {
+  // Same authoritative runtime policy as the quotation cart: database values
+  // when readable, mirrored config fallback otherwise (never blocks render).
+  const { policy } = useWholesalePolicy();
+
+  const faqItems: readonly FaqItem[] = [
+    ...STATIC_FAQ_ITEMS,
+    {
+      q: "ما الحد الأدنى لطلب الجملة؟",
+      a: `${wholesaleMinimumsLine(policy)} هذه هي سياسة الطلب الحالية المعتمدة في الموقع.`,
+    },
+  ];
+
   return (
     <MarketingShell>
       <Seo title="الأسئلة الشائعة" description="إجابات عن خامة المنتجات والأسعار والدفع والتصنيع الخاص والتوصيل والضمان لدى منجور." path="/faq" />
@@ -75,7 +84,7 @@ export default function FaqPage() {
           معلومات تجارية مؤكدة من الورشة. الأسعار والتسليم والتفاصيل النهائية تُثبَّت بعد مراجعة الطلب.
         </p>
         <div className="mt-8 space-y-3">
-          {FAQ_ITEMS.map((item) => (
+          {faqItems.map((item) => (
             <details key={item.q} className="group rounded-2xl bg-white p-4 open:pb-5">
               <summary className="cursor-pointer list-none font-bold text-manjoor-walnut marker:hidden">
                 <span className="inline-block transition-transform group-open:rotate-45">＋</span> {item.q}
