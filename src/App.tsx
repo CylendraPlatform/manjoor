@@ -16,6 +16,7 @@ import AboutPage from "./pages/marketing/AboutPage";
 import ContactPage from "./pages/marketing/ContactPage";
 import RequestQuotePage from "./pages/marketing/RequestQuotePage";
 import PrivacyPage from "./pages/marketing/PrivacyPage";
+import FaqPage from "./pages/marketing/FaqPage";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import ThankYou from "./pages/ThankYou";
@@ -83,6 +84,7 @@ const App = () => (
             <Route path="/contact" element={marketing(<ContactPage />)} />
             <Route path="/request-quote" element={marketing(<RequestQuotePage />)} />
             <Route path="/privacy" element={marketing(<PrivacyPage />)} />
+            <Route path="/faq" element={marketing(<FaqPage />)} />
             <Route path="/support" element={marketing(<ContactPage />)} />
 
             <Route path="/cart" element={checkout(<Cart />)} />

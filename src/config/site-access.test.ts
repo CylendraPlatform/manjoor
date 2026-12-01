@@ -3,7 +3,7 @@ import { classifyPath, isSurfaceEnabled, MARKETING_EXACT_PATHS } from "./site-ac
 
 describe("public route configuration", () => {
   it("keeps marketing routes distinct from checkout", () => {
-    for (const path of ["/", "/products", "/wholesale", "/custom-orders", "/about", "/contact", "/request-quote", "/privacy"]) {
+    for (const path of ["/", "/products", "/wholesale", "/custom-orders", "/about", "/contact", "/request-quote", "/privacy", "/faq"]) {
       expect(MARKETING_EXACT_PATHS).toContain(path);
       expect(classifyPath(path)).toBe("marketing");
     }

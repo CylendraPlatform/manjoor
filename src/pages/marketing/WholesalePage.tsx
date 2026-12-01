@@ -10,6 +10,14 @@ import { claimSubmission, releaseSubmission, submissionKey } from "@/lib/submiss
 import { trackEvent } from "@/lib/analytics";
 import { getErrorMessage } from "@/lib/utils";
 import { stemBySlug } from "@/content/stems";
+import {
+  COMMERCIAL_DELIVERY,
+  COMMERCIAL_LEAD_TIME,
+  COMMERCIAL_NO_ONLINE_PAYMENT,
+  COMMERCIAL_PAYMENT,
+  COMMERCIAL_PRICES,
+  COMMERCIAL_QUANTITIES,
+} from "@/content/commercial-info";
 
 export default function WholesalePage() {
   const [params] = useSearchParams();
@@ -65,6 +73,20 @@ export default function WholesalePage() {
         <p className="mt-3 leading-8">
           للتجار والموزعين وأصحاب المحلات. نراجع المنتجات المعتمدة والكميات المطلوبة ثم نعود بالسعر والتوفر. لا نعلن عن طاقة إنتاج أو تغطية توصيل قبل تأكيدها.
         </p>
+        <section className="mt-6 rounded-3xl bg-white p-6" aria-label="شروط الجملة">
+          <h2 className="text-xl font-extrabold text-manjoor-walnut">شروط الجملة</h2>
+          <ul className="mt-4 space-y-2 text-sm leading-7">
+            <li>{COMMERCIAL_PRICES}</li>
+            <li>{COMMERCIAL_QUANTITIES}</li>
+            <li>{COMMERCIAL_PAYMENT}</li>
+            <li>{COMMERCIAL_NO_ONLINE_PAYMENT}</li>
+            <li>{COMMERCIAL_LEAD_TIME}</li>
+            <li>{COMMERCIAL_DELIVERY}</li>
+          </ul>
+          <p className="mt-4 text-xs leading-6 text-manjoor-charcoal/60">
+            تفاصيل أكثر في <Link to="/faq" className="font-bold text-manjoor-walnut underline">الأسئلة الشائعة</Link>.
+          </p>
+        </section>
         <div className="mt-4 flex gap-3">
           <Link to="/products" className="font-bold text-manjoor-walnut underline">اختيار منتجات</Link>
           <Link to="/custom-orders" className="font-bold text-manjoor-walnut underline">تصنيع خاص</Link>

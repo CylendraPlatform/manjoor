@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/wholesale", label: "الجملة" },
   { href: "/custom-orders", label: "تصنيع خاص" },
   { href: "/about", label: "الورشة" },
+  { href: "/faq", label: "الأسئلة الشائعة" },
   { href: "/contact", label: "تواصل" },
 ];
 

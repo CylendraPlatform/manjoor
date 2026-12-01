@@ -15,6 +15,12 @@ import {
   MANUFACTURING_CONCEPTS,
   conceptById,
 } from "@/content/concepts";
+import {
+  COMMERCIAL_CUSTOMER_DESIGNS,
+  COMMERCIAL_ENGRAVING,
+  COMMERCIAL_LEAD_TIME,
+  COMMERCIAL_PAYMENT,
+} from "@/content/commercial-info";
 import { customOrderSchema, emptyContact, LeadSubmissionDisabledError, submitCustomOrder, zodFieldErrors, type ContactDraft } from "@/lib/leads";
 import { claimSubmission, releaseSubmission, submissionKey } from "@/lib/submission-guard";
 import { validateReferenceImage } from "@/lib/uploads";
@@ -117,6 +123,19 @@ export default function CustomOrderPage() {
             </div>
           </section>
         ))}
+
+        <section className="mt-10 rounded-3xl bg-white p-6" aria-label="التخصيص والنقش">
+          <h2 className="text-xl font-extrabold text-manjoor-walnut">تصميمك الخاص ونقش حسب الطلب</h2>
+          <ul className="mt-4 space-y-2 text-sm leading-7">
+            <li>{COMMERCIAL_CUSTOMER_DESIGNS}</li>
+            <li>{COMMERCIAL_ENGRAVING}</li>
+            <li>{COMMERCIAL_LEAD_TIME}</li>
+            <li>{COMMERCIAL_PAYMENT}</li>
+          </ul>
+          <p className="mt-3 text-xs leading-6 text-manjoor-charcoal/60">
+            أرسل وصف القطعة والمقاسات التقريبية في النموذج أدناه، وسنرد عليك بعد دراسة الطلب.
+          </p>
+        </section>
 
         <form id="custom-inquiry" className="mx-auto mt-12 max-w-3xl space-y-4 rounded-3xl bg-white p-6" onSubmit={submit} noValidate>
           <h2 className="text-2xl font-extrabold text-manjoor-walnut">طلب دراسة تصنيع</h2>

@@ -11,6 +11,7 @@ export const MARKETING_EXACT_PATHS = [
   "/contact",
   "/request-quote",
   "/privacy",
+  "/faq",
 ] as const;
 
 const CHECKOUT_PREFIXES = [
