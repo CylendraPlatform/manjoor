@@ -5,6 +5,8 @@ import Seo from "@/components/Seo";
 import WhatsAppCta from "@/components/WhatsAppCta";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import ContactFields from "@/components/marketing/ContactFields";
+import PlaceholderVisual from "@/components/marketing/PlaceholderVisual";
+import { formatPrice } from "@/lib/format";
 import { useQuoteStore } from "@/lib/quote-store";
 import { useWholesalePolicy } from "@/lib/wholesale-policy";
 import {
@@ -108,23 +110,51 @@ export default function RequestQuotePage() {
         ) : (
           <>
             <ul className="mt-6 space-y-3">
-              {items.map((item) => (
-                <li key={item.productId} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4">
-                  <Link to={`/products/${item.slug}`} className="font-bold">{item.name}</Link>
-                  <label className="text-sm">
-                    الكمية
-                    <input
-                      className="mr-2 h-10 w-20 rounded-lg border px-2"
-                      type="number"
-                      min={policy.minQuantityPerModel}
-                      value={item.quantity}
-                      aria-label={`كمية ${item.name}`}
-                      onChange={(event) => setQuantity(item.productId, Number(event.target.value))}
-                    />
-                  </label>
-                  <button type="button" className="text-sm text-destructive" onClick={() => removeItem(item.productId)}>حذف</button>
-                </li>
-              ))}
+              {items.map((item) => {
+                const unitPrice = item.unitPriceIqd ?? null;
+                return (
+                  <li key={item.productId} className="flex gap-4 rounded-2xl bg-white p-4">
+                    <Link to={`/products/${item.slug}`} className="shrink-0" aria-label={item.name}>
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          loading="lazy"
+                          className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"
+                        />
+                      ) : (
+                        <PlaceholderVisual label="بانتظار صورة معتمدة" className="h-20 w-20 rounded-xl sm:h-24 sm:w-24" />
+                      )}
+                    </Link>
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/products/${item.slug}`} className="block font-bold text-manjoor-walnut">{item.name}</Link>
+                      <p className="text-xs text-manjoor-charcoal/60">{item.slug}</p>
+                      {unitPrice != null && (
+                        <p className="mt-1 text-xs text-manjoor-charcoal/70">السعر التقديري للقطعة: {formatPrice(unitPrice)}</p>
+                      )}
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <label className="text-sm">
+                          الكمية
+                          <input
+                            className="mr-2 h-10 w-20 rounded-lg border px-2"
+                            type="number"
+                            min={policy.minQuantityPerModel}
+                            value={item.quantity}
+                            aria-label={`كمية ${item.name}`}
+                            onChange={(event) => setQuantity(item.productId, Number(event.target.value))}
+                          />
+                        </label>
+                        <button type="button" className="text-sm text-destructive" onClick={() => removeItem(item.productId)}>حذف</button>
+                      </div>
+                      {unitPrice != null && (
+                        <p className="mt-2 text-sm font-bold text-manjoor-walnut">
+                          المجموع التقديري للسطر: {formatPrice(unitPrice * item.quantity)}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
             {assessment.issues.map((issue, index) => (
               <p key={index} className="mt-3 text-sm font-bold text-destructive" role="alert">{wholesaleIssueLine(issue)}</p>
