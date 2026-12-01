@@ -62,7 +62,7 @@ export default function ContactPage() {
       <div className="container max-w-2xl py-12">
         <h1 className="text-3xl font-extrabold text-manjoor-walnut">تواصل معنا</h1>
         <p className="mt-3 leading-8">المكان: {brand.originAr}. العنوان التفصيلي لم يُعتمد بعد للنشر.</p>
-        <p className="mt-3">{phoneReady ? `الهاتف: ${brand.contact.phone}` : "رقم الهاتف الرسمي لم يُضف في الإعدادات بعد، لذلك لا نعرض رقماً هنا."}</p>
+        <p className="mt-3">{phoneReady ? `الهاتف: ${brand.contact.phone}` : "للتواصل المباشر، استخدم زر واتساب أدناه."}</p>
         {/* Mobile-only: immediate WhatsApp access above the form. Desktop layout is unchanged. */}
         {isWhatsAppConfigured() && (
           <div className="lg:hidden">
