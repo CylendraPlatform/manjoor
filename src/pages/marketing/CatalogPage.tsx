@@ -5,6 +5,7 @@ import Seo from "@/components/Seo";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import PlaceholderVisual from "@/components/marketing/PlaceholderVisual";
 import QuoteButton from "@/components/QuoteButton";
+import { primaryImage } from "@/content/product-gallery";
 import { OFFERING_DIRECTIONS } from "@/content/offerings";
 import {
   WHOLESALE_MODELS,
@@ -104,7 +105,7 @@ export default function CatalogPage() {
           {models.map((model) => (
             <article key={model.id} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
               <Link to={`/products/${model.slug}`}>
-                <img src={model.image} alt={model.title} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                <img src={primaryImage(model)} alt={model.title} loading="lazy" className="aspect-[4/5] w-full object-cover" />
                 <h2 className="px-4 pt-4 font-bold">{model.title}</h2>
               </Link>
               <p className="px-4 pt-1 text-sm text-manjoor-charcoal/75">الطول: {model.lengthCm} سم</p>
@@ -117,7 +118,7 @@ export default function CatalogPage() {
                     productId: model.productId,
                     slug: model.slug,
                     name: model.title,
-                    imageUrl: model.image,
+                    imageUrl: primaryImage(model),
                     unitPriceIqd: model.priceIqd,
                   }}
                 />
