@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProductPage from "./ProductPage";
@@ -103,5 +103,37 @@ describe("ProductPage — P0 duplicate detail regression", () => {
     expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
     expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
     expect(screen.getAllByText("معلومات تجارية")).toHaveLength(1);
+  });
+});
+
+describe("ProductPage — Phase 08 gallery", () => {
+  it("shows the -a edited image as the main image with the original as a thumbnail (mj-cat-022)", async () => {
+    loadPublicCatalog.mockResolvedValue({ state: "unavailable", products: [], message: "" });
+    renderPage("mj-cat-022");
+    await screen.findByRole("heading", { level: 1, name: MJ22.title });
+
+    const main = screen.getByAltText(MJ22.title) as HTMLImageElement;
+    expect(main.getAttribute("src")).toBe("/products/mj-cat-022-a.webp");
+    // Original jpg is retained as a selectable thumbnail.
+    const thumbs = screen.getAllByRole("button", { name: /عرض صورة/ });
+    expect(thumbs.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("swaps the main image when a thumbnail is tapped, with no duplicate thumbnails (mj-cat-004)", async () => {
+    loadPublicCatalog.mockResolvedValue({ state: "unavailable", products: [], message: "" });
+    const MJ4 = wholesaleModelBySlug("mj-cat-004")!;
+    renderPage("mj-cat-004");
+    await screen.findByRole("heading", { level: 1, name: MJ4.title });
+
+    const main = () => screen.getByAltText(MJ4.title) as HTMLImageElement;
+    expect(main().getAttribute("src")).toBe("/products/mj-cat-004-a.webp");
+
+    const thumbs = screen.getAllByRole("button", { name: /عرض صورة/ });
+    expect(thumbs).toHaveLength(3); // primary + -a1 + original
+    fireEvent.click(thumbs[2]); // original jpg
+    expect(main().getAttribute("src")).toBe("/products/mj-cat-004.jpg");
+
+    const thumbSrcs = thumbs.map((b) => b.querySelector("img")?.getAttribute("src"));
+    expect(new Set(thumbSrcs).size).toBe(thumbSrcs.length);
   });
 });

@@ -7,7 +7,7 @@ import MarketingShell from "@/components/marketing/MarketingShell";
 import ContactFields from "@/components/marketing/ContactFields";
 import PlaceholderVisual from "@/components/marketing/PlaceholderVisual";
 import { formatPrice } from "@/lib/format";
-import { wholesaleModelByProductId, wholesaleModelBySlug } from "@/content/wholesale-catalog";
+import { primaryImageForProductId, primaryImageForSlug } from "@/content/product-gallery";
 import { useQuoteStore } from "@/lib/quote-store";
 import { useWholesalePolicy } from "@/lib/wholesale-policy";
 import {
@@ -117,8 +117,8 @@ export default function RequestQuotePage() {
                 // catalog photo by UUID, then slug, before the placeholder.
                 const resolvedImage =
                   item.imageUrl ??
-                  wholesaleModelByProductId(item.productId)?.image ??
-                  wholesaleModelBySlug(item.slug)?.image ??
+                  primaryImageForProductId(item.productId) ??
+                  primaryImageForSlug(item.slug) ??
                   null;
                 return (
                   <li key={item.productId} className="flex gap-4 rounded-2xl bg-white p-4">

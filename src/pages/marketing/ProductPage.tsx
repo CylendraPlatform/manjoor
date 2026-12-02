@@ -11,6 +11,7 @@ import CommercialInfo from "@/components/marketing/CommercialInfo";
 import { brand } from "@/config/brand";
 import { stemBySlug, stemInquiryPath } from "@/content/stems";
 import { wholesaleModelBySlug } from "@/content/wholesale-catalog";
+import { galleryImages, primaryImage } from "@/content/product-gallery";
 import { formatPrice } from "@/lib/format";
 import { WHOLESALE_PRICE_DISCLAIMER, wholesaleMinimumsLine } from "@/lib/wholesale-cart";
 import { loadPublicCatalog } from "@/lib/public-catalog";
@@ -22,6 +23,40 @@ function Detail({ label, value }: { label: string; value: string }) {
     <div className="rounded-xl bg-white p-3">
       <dt className="text-xs text-manjoor-charcoal/60">{label}</dt>
       <dd className="font-medium">{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * Accessible product gallery: primary image first, thumbnails select the main
+ * image (tap/click), and tapping the main image opens the lightbox. Resets when
+ * remounted per slug (parent passes `key`).
+ */
+function ModelGallery({ images, title, onZoom }: { images: string[]; title: string; onZoom: (src: string) => void }) {
+  const [index, setIndex] = useState(0);
+  const main = images[Math.min(index, images.length - 1)];
+  return (
+    <div>
+      <button type="button" className="block w-full" onClick={() => onZoom(main)} aria-label={`تكبير صورة ${title}`}>
+        {/* First visible product image is prioritized (not lazy). */}
+        <img src={main} alt={title} className="h-80 w-full rounded-3xl object-cover md:h-[28rem]" />
+      </button>
+      {images.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`صور ${title}`}>
+          {images.map((src, idx) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setIndex(idx)}
+              aria-current={idx === index ? "true" : undefined}
+              aria-label={`عرض صورة ${idx + 1} من ${images.length} لـ ${title}`}
+              className={`rounded-lg ${idx === index ? "ring-2 ring-manjoor-brass" : "ring-1 ring-manjoor-sand"}`}
+            >
+              <img src={src} alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -54,7 +89,7 @@ export default function ProductPage() {
       data.name = view.model.title;
       data.description = `${view.model.title} — الطول ${view.model.lengthCm} سم. ${WHOLESALE_PRICE_DISCLAIMER}`;
       data.brand = { "@type": "Brand", name: brand.ar };
-      data.image = view.model.image;
+      data.image = primaryImage(view.model);
       data.offers = {
         "@type": "Offer",
         priceCurrency: "IQD",
@@ -119,11 +154,7 @@ export default function ProductPage() {
         )}
         {view?.kind === "model" && (
           <div className="mt-6 grid gap-8 md:grid-cols-2">
-            <div>
-              <button type="button" className="block w-full" onClick={() => setActive(view.model.image)}>
-                <img src={view.model.image} alt={view.model.title} className="h-80 w-full rounded-3xl object-cover md:h-[28rem]" />
-              </button>
-            </div>
+            <ModelGallery key={view.model.slug} images={galleryImages(view.model)} title={view.model.title} onZoom={setActive} />
             <div>
               <h1 className="text-3xl font-extrabold text-manjoor-walnut">{view.model.title}</h1>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -138,7 +169,7 @@ export default function ProductPage() {
               <div className="mt-6 flex flex-col gap-3">
                 <QuoteButton
                   showQuantity
-                  product={{ productId: view.model.productId, slug: view.model.slug, name: view.model.title, imageUrl: view.model.image, unitPriceIqd: view.model.priceIqd }}
+                  product={{ productId: view.model.productId, slug: view.model.slug, name: view.model.title, imageUrl: primaryImage(view.model), unitPriceIqd: view.model.priceIqd }}
                 />
                 <WhatsAppCta topic="product" model={view.model.slug} productName={view.model.title} productRef={view.model.id} label="اسأل عن هذا الموديل عبر واتساب" />
               </div>
