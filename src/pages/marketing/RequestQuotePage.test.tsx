@@ -6,6 +6,7 @@ import RequestQuotePage from "./RequestQuotePage";
 import { formatPrice } from "@/lib/format";
 import { WHOLESALE_PRICE_DISCLAIMER } from "@/lib/wholesale-cart";
 import { WHOLESALE_MODELS } from "@/content/wholesale-catalog";
+import { primaryImage } from "@/content/product-gallery";
 import { useQuoteStore, type QuoteItem } from "@/lib/quote-store";
 
 const ITEMS: QuoteItem[] = [
@@ -69,7 +70,7 @@ describe("RequestQuotePage visual cart (Phase 06)", () => {
     });
     renderPage();
     const img = screen.getByAltText(CATALOG.title) as HTMLImageElement;
-    expect(img.getAttribute("src")).toBe(CATALOG.image);
+    expect(img.getAttribute("src")).toBe(primaryImage(CATALOG));
   });
 
   it("recovers an authentic catalog photo for an old cart item by slug", () => {
@@ -78,7 +79,7 @@ describe("RequestQuotePage visual cart (Phase 06)", () => {
     });
     renderPage();
     const img = screen.getByAltText(CATALOG.title) as HTMLImageElement;
-    expect(img.getAttribute("src")).toBe(CATALOG.image);
+    expect(img.getAttribute("src")).toBe(primaryImage(CATALOG));
   });
 
   it("falls back to a labeled placeholder only when the item is not in the catalog", () => {
