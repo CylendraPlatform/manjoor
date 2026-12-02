@@ -10,25 +10,34 @@ import {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 describe("wholesale catalog dataset", () => {
-  it("contains exactly 41 verified models with unique stable identifiers", () => {
-    expect(WHOLESALE_MODELS).toHaveLength(41);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.id)).size).toBe(41);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.slug)).size).toBe(41);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.productId)).size).toBe(41);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.sourceFile)).size).toBe(41);
+  // Phase 08 WebP-primary additions whose `image` field is a WebP original.
+  const WEBP_IMAGE_IDS = new Set(["MJ-CAT-042", "MJ-CAT-043"]);
+
+  it("contains exactly 43 verified models with unique stable identifiers", () => {
+    expect(WHOLESALE_MODELS).toHaveLength(43);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.id)).size).toBe(43);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.slug)).size).toBe(43);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.productId)).size).toBe(43);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.sourceFile)).size).toBe(43);
   });
 
   it("uses well-formed identifiers, images and verified attributes only", () => {
     for (const model of WHOLESALE_MODELS) {
-      expect(model.id).toMatch(/^MJ-CAT-0(0[1-9]|[1-3][0-9]|4[01])$/);
+      expect(model.id).toMatch(/^MJ-CAT-0(0[1-9]|[1-3][0-9]|4[0-3])$/);
       expect(model.slug).toBe(model.id.toLowerCase());
       expect(model.productId).toMatch(UUID);
-      expect(model.image).toBe(`/products/${model.slug}.jpg`);
+      const ext = WEBP_IMAGE_IDS.has(model.id) ? "webp" : "jpg";
+      expect(model.image).toBe(`/products/${model.slug}.${ext}`);
       expect(model.title).toBe(`بكار خشبي — ${model.id}`);
       expect(WHOLESALE_LENGTHS).toContain(model.lengthCm);
       expect(Number.isInteger(model.priceIqd)).toBe(true);
       expect(model.priceIqd).toBeGreaterThan(0);
     }
+  });
+
+  it("registers MJ-CAT-042 and MJ-CAT-043 with the owner-confirmed specs", () => {
+    expect(wholesaleModelBySlug("mj-cat-042")).toMatchObject({ id: "MJ-CAT-042", lengthCm: 50, priceIqd: 20000, productId: "064561a9-0c1c-4837-8131-460432301f5b" });
+    expect(wholesaleModelBySlug("mj-cat-043")).toMatchObject({ id: "MJ-CAT-043", lengthCm: 50, priceIqd: 25000, productId: "6ecdcbab-2e8e-4a22-9f7a-71d41589f239" });
   });
 
   it("includes the owner-approved MJ-CAT-022 and MJ-CAT-023 records", () => {
@@ -50,7 +59,7 @@ describe("wholesale catalog dataset", () => {
 describe("filterWholesaleModels", () => {
   it("returns the default id order when no options are given", () => {
     const result = filterWholesaleModels(WHOLESALE_MODELS, {});
-    expect(result).toHaveLength(41);
+    expect(result).toHaveLength(43);
     expect(result.map((m) => m.id)).toEqual([...WHOLESALE_MODELS.map((m) => m.id)].sort());
   });
 

@@ -1,3 +1,8 @@
+> **SUPERSEDED (2026-12-02):** the owner confirmed MJ-CAT-042 = 50 cm, 20,000 IQD.
+> NEEDS_PRODUCT_DATA is resolved; 042 is now a published catalog entry. This file
+> is kept as the original draft record — see
+> `MJ-CAT-042-043_RELEASE_REPORT.md` for the current, consolidated status.
+
 # MJ-CAT-042 — preparation report (not published)
 
 New product prepared for review. **Not merged, not deployed, no production SQL

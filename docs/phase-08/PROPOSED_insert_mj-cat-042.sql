@@ -3,12 +3,10 @@
 -- Owner review + approval required. Do NOT run against production until the
 -- missing commercial data is supplied.
 --
--- BLOCKER (NEEDS_PRODUCT_DATA): public.products.price is NOT NULL, and the owner
--- has not provided a unit price (or a length) for MJ-CAT-042. This template
--- therefore uses a :unit_price_iqd placeholder and inserts the row INACTIVE
--- (is_active = false) so it is never published with invented data. Replace the
--- placeholder with the owner-confirmed price before running, then flip
--- is_active = true only when the owner approves publishing.
+-- Commercial data CONFIRMED by the owner: length 50 cm, unit price 20,000 IQD
+-- (preliminary, per-piece, negotiable by quantity). Length lives in the static
+-- catalog (no products column); the price is set below. Still NOT executed —
+-- run only after owner approval, on the isolated MANJOOR project.
 --
 -- Project: isolated MANJOOR (ovkhxhuucxisevuvmuoz) ONLY. Never Dukany.
 -- Scope: inserts exactly one new row. Never updates/overwrites existing products,
@@ -28,8 +26,8 @@ VALUES (
   'mj-cat-042',
   'بكار خشبي — MJ-CAT-042',
   ARRAY['/products/mj-cat-042-a.webp', '/products/mj-cat-042.webp']::text[],
-  :unit_price_iqd,   -- REQUIRED: owner-confirmed per-piece IQD price (do not invent)
-  false              -- stays hidden until the owner approves publishing
+  20000,             -- owner-confirmed per-piece IQD price
+  true               -- owner approved for release
 )
 ON CONFLICT (id) DO NOTHING;  -- idempotent: never overwrites an existing product
 
