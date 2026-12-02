@@ -77,6 +77,10 @@ export const WHOLESALE_MODELS: WholesaleModel[] = [
   { productId: "6ecdcbab-2e8e-4a22-9f7a-71d41589f239", id: "MJ-CAT-043", slug: "mj-cat-043", title: "بكار خشبي — MJ-CAT-043", lengthCm: 50, priceIqd: 25000, image: "/products/mj-cat-043.webp", sourceFile: "MJ-CAT-043-a.png" },
   // Single edited image, no secondary — `image` is the primary WebP itself.
   { productId: "da5f20ae-0401-44ea-a445-214e9af8babc", id: "MJ-CAT-044", slug: "mj-cat-044", title: "بكار خشبي — MJ-CAT-044", lengthCm: 50, priceIqd: 25000, image: "/products/mj-cat-044-a.webp", sourceFile: "MJ-CAT-044-a.png" },
+  // Phase 09 — new products, single edited image each (primary only, no secondary).
+  { productId: "85af6947-0183-4658-bd07-ec3393836fe0", id: "MJ-CAT-045", slug: "mj-cat-045", title: "بكار خشبي — MJ-CAT-045", lengthCm: 50, priceIqd: 20000, image: "/products/mj-cat-045-a.webp", sourceFile: "MJ-CAT-045-a.png" },
+  { productId: "2dd40a52-6c02-4ce6-b7e8-9faadaa37d11", id: "MJ-CAT-046", slug: "mj-cat-046", title: "بكار خشبي — MJ-CAT-046", lengthCm: 50, priceIqd: 15000, image: "/products/mj-cat-046-a.webp", sourceFile: "MJ-CAT-046-a.png" },
+  { productId: "7fe329e5-29b8-41ad-86f7-208c63ad5311", id: "MJ-CAT-047", slug: "mj-cat-047", title: "بكار خشبي — MJ-CAT-047", lengthCm: 60, priceIqd: 35000, image: "/products/mj-cat-047-a.webp", sourceFile: "MJ-CAT-047-a.png" },
 ];
 
 export function wholesaleModelBySlug(slug: string): WholesaleModel | undefined {
