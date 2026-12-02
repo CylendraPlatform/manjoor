@@ -69,6 +69,12 @@ export const WHOLESALE_MODELS: WholesaleModel[] = [
   { productId: "4ee028ad-91d7-42d5-993f-db49393a669d", id: "MJ-CAT-039", slug: "mj-cat-039", title: "بكار خشبي — MJ-CAT-039", lengthCm: 50, priceIqd: 15000, image: "/products/mj-cat-039.jpg", sourceFile: "a5efa800-cbf1-4019-9a7d-15a83431ffda.jfif" },
   { productId: "3c1ec753-64df-430c-bf10-e6dfb033e7a6", id: "MJ-CAT-040", slug: "mj-cat-040", title: "بكار خشبي — MJ-CAT-040", lengthCm: 40, priceIqd: 15000, image: "/products/mj-cat-040.jpg", sourceFile: "e7811ada-32e9-4149-b862-b606bc91c219.jfif" },
   { productId: "9799e684-d0f8-4a9e-8483-8e702af68eb7", id: "MJ-CAT-041", slug: "mj-cat-041", title: "بكار خشبي — MJ-CAT-041", lengthCm: 50, priceIqd: 15000, image: "/products/mj-cat-041.jpg", sourceFile: "149bd947-381e-44fd-8712-6ca45da0eb96.jfif" },
+  // Phase 08 additions — owner-confirmed length/price. Edited `-a` images are
+  // WebP; the `image` field is the secondary (original) and the primary comes
+  // from the gallery override in product-gallery.ts. Source files were named for
+  // the previous product id (owner override); see docs/phase-08 reports.
+  { productId: "064561a9-0c1c-4837-8131-460432301f5b", id: "MJ-CAT-042", slug: "mj-cat-042", title: "بكار خشبي — MJ-CAT-042", lengthCm: 50, priceIqd: 20000, image: "/products/mj-cat-042.webp", sourceFile: "MJ-CAT-041-a.png (owner override → MJ-CAT-042)" },
+  { productId: "6ecdcbab-2e8e-4a22-9f7a-71d41589f239", id: "MJ-CAT-043", slug: "mj-cat-043", title: "بكار خشبي — MJ-CAT-043", lengthCm: 50, priceIqd: 25000, image: "/products/mj-cat-043.webp", sourceFile: "MJ-CAT-043-a.png" },
 ];
 
 export function wholesaleModelBySlug(slug: string): WholesaleModel | undefined {
