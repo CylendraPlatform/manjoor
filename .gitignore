@@ -48,3 +48,7 @@ hero-assets/
 
 # Netlify CLI local state (manual deploys)
 .netlify/
+
+# Phase 08 raw product-image source (owner-organized originals + edits).
+# Optimized, publication-ready copies live in public/products/. Do not publish.
+incoming-products/
