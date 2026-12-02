@@ -63,7 +63,7 @@ untouched.
 
 ## Quality gates
 
-tsc 0 · ESLint 0 · Vitest 146 passed · P0 7/7 · production build PASS.
+tsc 0 · ESLint 0 · Vitest 144 passed (27 files) · P0 7/7 · production build PASS.
 (Exact numbers in the PR description.)
 
 ## Remaining release actions

@@ -10,6 +10,7 @@ type ImagedModel = Pick<WholesaleModel, "id" | "image">;
 const EXTRA_PRODUCT_IMAGES: Record<string, string[]> = {
   "MJ-CAT-042": ["/products/mj-cat-042-a.webp", "/products/mj-cat-042.webp"],
   "MJ-CAT-043": ["/products/mj-cat-043-a.webp", "/products/mj-cat-043.webp"],
+  "MJ-CAT-044": ["/products/mj-cat-044-a.webp"], // single edited image, no secondary
 };
 
 /**

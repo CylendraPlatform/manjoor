@@ -14,7 +14,7 @@ describe("Phase 08 product gallery mapping", () => {
   });
 
   it("maps every catalog model to a non-empty, primary-first gallery", () => {
-    expect(WHOLESALE_MODELS).toHaveLength(43);
+    expect(WHOLESALE_MODELS).toHaveLength(44);
     for (const model of WHOLESALE_MODELS) {
       const images = galleryImages(model);
       expect(images.length).toBeGreaterThan(0);
@@ -28,6 +28,11 @@ describe("Phase 08 product gallery mapping", () => {
     expect(galleryImages(byId("MJ-CAT-042"))).toEqual(["/products/mj-cat-042-a.webp", "/products/mj-cat-042.webp"]);
     expect(galleryImages(byId("MJ-CAT-043"))).toEqual(["/products/mj-cat-043-a.webp", "/products/mj-cat-043.webp"]);
     expect(primaryImage(byId("MJ-CAT-043"))).toBe("/products/mj-cat-043-a.webp");
+  });
+
+  it("serves a single-image gallery for MJ-CAT-044 (primary only, no secondary)", () => {
+    expect(galleryImages(byId("MJ-CAT-044"))).toEqual(["/products/mj-cat-044-a.webp"]);
+    expect(primaryImage(byId("MJ-CAT-044"))).toBe("/products/mj-cat-044-a.webp");
   });
 
   it("retains the current image when no -a exists (MJ-CAT-035)", () => {

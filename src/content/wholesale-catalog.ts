@@ -75,6 +75,8 @@ export const WHOLESALE_MODELS: WholesaleModel[] = [
   // the previous product id (owner override); see docs/phase-08 reports.
   { productId: "064561a9-0c1c-4837-8131-460432301f5b", id: "MJ-CAT-042", slug: "mj-cat-042", title: "بكار خشبي — MJ-CAT-042", lengthCm: 50, priceIqd: 20000, image: "/products/mj-cat-042.webp", sourceFile: "MJ-CAT-041-a.png (owner override → MJ-CAT-042)" },
   { productId: "6ecdcbab-2e8e-4a22-9f7a-71d41589f239", id: "MJ-CAT-043", slug: "mj-cat-043", title: "بكار خشبي — MJ-CAT-043", lengthCm: 50, priceIqd: 25000, image: "/products/mj-cat-043.webp", sourceFile: "MJ-CAT-043-a.png" },
+  // Single edited image, no secondary — `image` is the primary WebP itself.
+  { productId: "da5f20ae-0401-44ea-a445-214e9af8babc", id: "MJ-CAT-044", slug: "mj-cat-044", title: "بكار خشبي — MJ-CAT-044", lengthCm: 50, priceIqd: 25000, image: "/products/mj-cat-044-a.webp", sourceFile: "MJ-CAT-044-a.png" },
 ];
 
 export function wholesaleModelBySlug(slug: string): WholesaleModel | undefined {
