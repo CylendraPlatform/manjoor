@@ -14,7 +14,7 @@ describe("Phase 08 product gallery mapping", () => {
   });
 
   it("maps every catalog model to a non-empty, primary-first gallery", () => {
-    expect(WHOLESALE_MODELS).toHaveLength(44);
+    expect(WHOLESALE_MODELS).toHaveLength(47);
     for (const model of WHOLESALE_MODELS) {
       const images = galleryImages(model);
       expect(images.length).toBeGreaterThan(0);
@@ -35,9 +35,22 @@ describe("Phase 08 product gallery mapping", () => {
     expect(primaryImage(byId("MJ-CAT-044"))).toBe("/products/mj-cat-044-a.webp");
   });
 
-  it("retains the current image when no -a exists (MJ-CAT-035)", () => {
+  it("serves single-image galleries for the Phase 09 new products (045/046/047)", () => {
+    expect(galleryImages(byId("MJ-CAT-045"))).toEqual(["/products/mj-cat-045-a.webp"]);
+    expect(galleryImages(byId("MJ-CAT-046"))).toEqual(["/products/mj-cat-046-a.webp"]);
+    expect(galleryImages(byId("MJ-CAT-047"))).toEqual(["/products/mj-cat-047-a.webp"]);
+    expect(primaryImage(byId("MJ-CAT-047"))).toBe("/products/mj-cat-047-a.webp");
+  });
+
+  it("uses the Phase 09 replacement primary for MJ-CAT-035, original jpg kept as secondary", () => {
+    expect(galleryImages(byId("MJ-CAT-035"))).toEqual(["/products/mj-cat-035-a.webp", "/products/mj-cat-035.jpg"]);
+    expect(primaryImage(byId("MJ-CAT-035"))).toBe("/products/mj-cat-035-a.webp");
+  });
+
+  it("keeps the generated map jpg-only for MJ-CAT-035 (replacement primary comes from the override)", () => {
+    // The generated set still has no -a entry for 035; the Phase 09 primary is supplied
+    // via the EXTRA_PRODUCT_IMAGES override, asserted above.
     expect(PRODUCT_IMAGES["MJ-CAT-035"]).toEqual(["/products/mj-cat-035.jpg"]);
-    expect(primaryImage(byId("MJ-CAT-035"))).toBe("/products/mj-cat-035.jpg");
   });
 
   it("keeps extra edited images (-a1) as additional gallery entries after the primary (MJ-CAT-004)", () => {

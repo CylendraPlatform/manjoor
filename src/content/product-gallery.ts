@@ -11,6 +11,13 @@ const EXTRA_PRODUCT_IMAGES: Record<string, string[]> = {
   "MJ-CAT-042": ["/products/mj-cat-042-a.webp", "/products/mj-cat-042.webp"],
   "MJ-CAT-043": ["/products/mj-cat-043-a.webp", "/products/mj-cat-043.webp"],
   "MJ-CAT-044": ["/products/mj-cat-044-a.webp"], // single edited image, no secondary
+  // Phase 09 — new products, single edited image each (primary only, no secondary).
+  "MJ-CAT-045": ["/products/mj-cat-045-a.webp"],
+  "MJ-CAT-046": ["/products/mj-cat-046-a.webp"],
+  "MJ-CAT-047": ["/products/mj-cat-047-a.webp"],
+  // Phase 09 — primary-image replacement: new `-a.webp` primary, original `.jpg` kept as secondary.
+  // (002/006/011 already map `-a.webp` first in PRODUCT_IMAGES; their bytes were replaced in place.)
+  "MJ-CAT-035": ["/products/mj-cat-035-a.webp", "/products/mj-cat-035.jpg"],
 };
 
 /**

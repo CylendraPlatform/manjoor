@@ -12,20 +12,25 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 describe("wholesale catalog dataset", () => {
   // Phase 08 additions whose `image` field is a WebP original (have a secondary).
   const WEBP_SECONDARY_IDS = new Set(["MJ-CAT-042", "MJ-CAT-043"]);
-  // Single-image addition whose `image` field is the primary WebP itself.
-  const WEBP_PRIMARY_ONLY = new Map([["MJ-CAT-044", "/products/mj-cat-044-a.webp"]]);
+  // Single-image additions whose `image` field is the primary WebP itself.
+  const WEBP_PRIMARY_ONLY = new Map([
+    ["MJ-CAT-044", "/products/mj-cat-044-a.webp"],
+    ["MJ-CAT-045", "/products/mj-cat-045-a.webp"],
+    ["MJ-CAT-046", "/products/mj-cat-046-a.webp"],
+    ["MJ-CAT-047", "/products/mj-cat-047-a.webp"],
+  ]);
 
-  it("contains exactly 44 verified models with unique stable identifiers", () => {
-    expect(WHOLESALE_MODELS).toHaveLength(44);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.id)).size).toBe(44);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.slug)).size).toBe(44);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.productId)).size).toBe(44);
-    expect(new Set(WHOLESALE_MODELS.map((m) => m.sourceFile)).size).toBe(44);
+  it("contains exactly 47 verified models with unique stable identifiers", () => {
+    expect(WHOLESALE_MODELS).toHaveLength(47);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.id)).size).toBe(47);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.slug)).size).toBe(47);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.productId)).size).toBe(47);
+    expect(new Set(WHOLESALE_MODELS.map((m) => m.sourceFile)).size).toBe(47);
   });
 
   it("uses well-formed identifiers, images and verified attributes only", () => {
     for (const model of WHOLESALE_MODELS) {
-      expect(model.id).toMatch(/^MJ-CAT-0(0[1-9]|[1-3][0-9]|4[0-4])$/);
+      expect(model.id).toMatch(/^MJ-CAT-0(0[1-9]|[1-3][0-9]|4[0-7])$/);
       expect(model.slug).toBe(model.id.toLowerCase());
       expect(model.productId).toMatch(UUID);
       if (WEBP_PRIMARY_ONLY.has(model.id)) {
@@ -47,6 +52,12 @@ describe("wholesale catalog dataset", () => {
     expect(wholesaleModelBySlug("mj-cat-044")).toMatchObject({ id: "MJ-CAT-044", lengthCm: 50, priceIqd: 25000, productId: "da5f20ae-0401-44ea-a445-214e9af8babc" });
   });
 
+  it("registers the Phase 09 additions MJ-CAT-045, 046 and 047 with the owner-confirmed specs", () => {
+    expect(wholesaleModelBySlug("mj-cat-045")).toMatchObject({ id: "MJ-CAT-045", lengthCm: 50, priceIqd: 20000, productId: "85af6947-0183-4658-bd07-ec3393836fe0" });
+    expect(wholesaleModelBySlug("mj-cat-046")).toMatchObject({ id: "MJ-CAT-046", lengthCm: 50, priceIqd: 15000, productId: "2dd40a52-6c02-4ce6-b7e8-9faadaa37d11" });
+    expect(wholesaleModelBySlug("mj-cat-047")).toMatchObject({ id: "MJ-CAT-047", lengthCm: 60, priceIqd: 35000, productId: "7fe329e5-29b8-41ad-86f7-208c63ad5311" });
+  });
+
   it("includes the owner-approved MJ-CAT-022 and MJ-CAT-023 records", () => {
     const mj22 = wholesaleModelBySlug("mj-cat-022");
     const mj23 = wholesaleModelBySlug("mj-cat-023");
@@ -66,7 +77,7 @@ describe("wholesale catalog dataset", () => {
 describe("filterWholesaleModels", () => {
   it("returns the default id order when no options are given", () => {
     const result = filterWholesaleModels(WHOLESALE_MODELS, {});
-    expect(result).toHaveLength(44);
+    expect(result).toHaveLength(47);
     expect(result.map((m) => m.id)).toEqual([...WHOLESALE_MODELS.map((m) => m.id)].sort());
   });
 
