@@ -29,11 +29,19 @@ Pending (not done in this repo): rotate the database password that previously ap
 
 ## WhatsApp
 
-Temporary sales number: `9647871857930` (`https://wa.me/9647871857930`).
+Current production number (keep until activation): `9647871857930` (`https://wa.me/9647871857930`). The `VITE_BUSINESS_WHATSAPP=9647871857930` line above is the live value and must stay set to it in production until the switch below.
 
-Normalized in `src/lib/whatsapp.ts` from `VITE_BUSINESS_WHATSAPP` (fallback `brand.contact.whatsapp`, currently empty). Empty config hides CTAs. Links never use a visitor phone.
+Official MANJOOR number (owner-confirmed, **WhatsApp activation PENDING**): local `07749455485`, international `+9647749455485`, link `https://wa.me/9647749455485`.
 
-Replace later by changing the env var and rebuilding. The number is temporary.
+Normalized in `src/lib/whatsapp.ts` from `VITE_BUSINESS_WHATSAPP` (fallback `brand.contact.whatsapp`, intentionally empty). Empty config hides CTAs. Links never use a visitor phone. This env var is the single configurable source — no number is hardcoded in components.
+
+### Switch procedure (run ONLY after the owner confirms WhatsApp is active on the new number)
+
+1. Set the Netlify build variable `VITE_BUSINESS_WHATSAPP=9647749455485`.
+2. Deploy the `chore/whatsapp-number-prep` branch (contact-page shows the official phone `07749455485`).
+3. Verify `https://wa.me/9647749455485` opens a real conversation (not "not on WhatsApp").
+
+Do NOT perform the switch or deploy the new destination before that confirmation.
 
 ## Indexing
 

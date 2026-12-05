@@ -33,7 +33,11 @@ export const brand = {
     footer: "/brand/manjoor-logo-horizontal.png",
   },
   contact: {
-    phone: "",
+    // Owner-confirmed official contact number (local format). The public
+    // WhatsApp destination stays the single configurable source
+    // VITE_BUSINESS_WHATSAPP (src/lib/whatsapp.ts); keep `whatsapp` empty so
+    // the fallback never points at an unverified number.
+    phone: "07749455485",
     whatsapp: "",
     instagram: "",
     facebook: "",
