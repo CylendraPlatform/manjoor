@@ -10,4 +10,5 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_WORKSHOP_PRODUCT_PROMO?: string;
   readonly VITE_BUSINESS_WHATSAPP?: string;
   readonly VITE_SITE_ORIGIN?: string;
+  readonly VITE_META_PIXEL_ID?: string;
 }

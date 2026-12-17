@@ -6,6 +6,7 @@ import { useQuoteStore } from "@/lib/quote-store";
 import { captureAttribution, trackEvent } from "@/lib/analytics";
 import BrandMark from "@/components/marketing/BrandMark";
 import MarketingBottomNav from "@/components/marketing/MarketingBottomNav";
+import TrackingConsentBanner from "@/components/marketing/TrackingConsentBanner";
 import WhatsAppCta from "@/components/WhatsAppCta";
 import { isWhatsAppConfigured } from "@/lib/whatsapp";
 import { HeroChromeProvider } from "@/components/marketing/HeroChrome";
@@ -156,6 +157,7 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
           </div>
         )}
         <MarketingBottomNav />
+        <TrackingConsentBanner />
       </div>
     </HeroChromeProvider>
   );
