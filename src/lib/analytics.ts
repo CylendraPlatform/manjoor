@@ -6,8 +6,11 @@
  *   session and attached to events.
  * - Sink is pluggable: by default pushes to `window.dataLayer` when present and
  *   keeps an in-memory ring buffer (used by tests / a future reporting view).
- *   No third-party tracker is wired here.
+ *   The only third-party sink is the consent-gated Meta Pixel (`meta-pixel.ts`),
+ *   which is inert without VITE_META_PIXEL_ID and an explicit visitor opt-in.
  */
+import { sendToMetaPixel } from "@/lib/meta-pixel";
+
 export type AnalyticsEvent =
   | "page_view"
   | "product_view"
@@ -80,6 +83,7 @@ export function trackEvent(event: AnalyticsEvent, props: Record<string, string |
     const w = window as DataLayerWindow;
     if (Array.isArray(w.dataLayer)) w.dataLayer.push(payload);
   }
+  sendToMetaPixel(event, props);
 }
 
 /** Test/inspection helper. */

@@ -73,10 +73,12 @@ export default function ProductPage() {
   const view = resolveProductView({ model, product, stem });
   const [active, setActive] = useState<string | null>(null);
 
+  // Keyed on the stable id: `view` is a new object on every render.
+  const viewTrackingId = view ? productViewTrackingId(view) : null;
   useEffect(() => {
-    if (!view) return;
-    trackEvent("product_view", { product_id: productViewTrackingId(view) });
-  }, [view]);
+    if (!viewTrackingId) return;
+    trackEvent("product_view", { product_id: viewTrackingId });
+  }, [viewTrackingId]);
 
   useEffect(() => {
     if (!view) return;

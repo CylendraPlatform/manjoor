@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
 import MarketingShell from "@/components/marketing/MarketingShell";
 import { brand } from "@/config/brand";
+import { TrackingChoiceControls } from "@/components/marketing/TrackingConsentBanner";
 
 export default function PrivacyPage() {
   return (
@@ -18,6 +19,13 @@ export default function PrivacyPage() {
         <p>حسابات الإدارة في {brand.ar} فقط، عبر جداول غير مقروءة للزوار. فتح رابط واتساب لا يعني أننا استلمنا الرسالة.</p>
         <h2 className="mt-6 text-xl font-bold">الاحتفاظ</h2>
         <p>تُحفظ الاستفسارات للمدة اللازمة للمتابعة التجارية ثم تُراجع للحذف. المدة الدقيقة تُثبت في سياسة معتمدة قبل الإطلاق.</p>
+        <h2 className="mt-6 text-xl font-bold">أداة القياس من Meta</h2>
+        <p>
+          إذا وافقت في نافذة الاختيار، يعمل Meta Pixel لقياس زيارة الصفحات، وفتح صفحة منتج، والنقر على واتساب، والطلبات التي حُفظت فعلاً على الخادم.
+          لا نرسل الاسم أو الهاتف أو نص الرسالة. لا يعمل شيء منه قبل موافقتك، ويمكنك سحب الموافقة هنا في أي وقت.
+          الاتفاقات التي تتم هاتفياً أو عبر واتساب لا يراها هذا القياس.
+        </p>
+        <TrackingChoiceControls />
         <h2 className="mt-6 text-xl font-bold">ما لا نعد به هنا</h2>
         <p>لا سياسة إرجاع ولا مدة توصيل في هذه الصفحة، لأن البيع المباشر غير مفعّل.</p>
         <p className="mt-6"><Link to="/contact" className="font-bold text-manjoor-walnut underline">صفحة التواصل</Link></p>
