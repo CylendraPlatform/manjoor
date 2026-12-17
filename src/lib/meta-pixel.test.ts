@@ -7,6 +7,7 @@ import {
   normalizePixelId,
   sendToMetaPixel,
   _resetMetaPixelForTests,
+  grantAndFlush,
 } from "./meta-pixel";
 
 type FbqWindow = Window & { fbq?: ((...args: unknown[]) => void) & { queue?: unknown[][] } };
@@ -155,6 +156,28 @@ describe("sendToMetaPixel", () => {
     setConsent("granted");
     const consentCalls = fbqCalls().filter((c) => c[0] === "consent").map((c) => c[1]);
     expect(consentCalls).toEqual(["grant", "revoke", "grant"]);
+  });
+
+  it("forgets a pending product view when the visitor refuses", () => {
+    window.history.pushState({}, "", "/products/p1");
+    sendToMetaPixel("product_view", { product_id: "p1" }, PIXEL_ID);
+    setConsent("denied");
+    setConsent("granted");
+    grantAndFlush("/products/p1", PIXEL_ID);
+    expect(trackCalls().map((c) => c[1])).toEqual(["PageView"]);
+    window.history.pushState({}, "", "/");
+  });
+
+  it("keeps tracking product navigation normally after a consent flush", () => {
+    window.history.pushState({}, "", "/products/a");
+    sendToMetaPixel("product_view", { product_id: "a" }, PIXEL_ID);
+    setConsent("granted");
+    grantAndFlush("/products/a", PIXEL_ID);
+    sendToMetaPixel("product_view", { product_id: "a" }, PIXEL_ID); // re-render
+    sendToMetaPixel("page_view", { path: "/products/b" }, PIXEL_ID);
+    sendToMetaPixel("product_view", { product_id: "b" }, PIXEL_ID);
+    expect(trackCalls().map((c) => c[1])).toEqual(["PageView", "ViewContent", "PageView", "ViewContent"]);
+    window.history.pushState({}, "", "/");
   });
 
   it("revokes consent on an already-loaded pixel and stops tracking", () => {

@@ -4,7 +4,7 @@ import {
   CONSENT_EVENT,
   configuredPixelId,
   getConsent,
-  sendToMetaPixel,
+  grantAndFlush,
   setConsent,
   type TrackingConsent,
 } from "@/lib/meta-pixel";
@@ -39,8 +39,9 @@ export default function TrackingConsentBanner({ pixelId = configuredPixelId() }:
 
   const accept = () => {
     choose("granted");
-    // The page_view for this page was dropped while undecided; send it now.
-    sendToMetaPixel("page_view", { path: pathname }, pixelId);
+    // Events for this page were held while undecided: send its PageView and,
+    // on a product page, its ViewContent. Nothing else is replayed.
+    grantAndFlush(pathname, pixelId);
   };
 
   return (

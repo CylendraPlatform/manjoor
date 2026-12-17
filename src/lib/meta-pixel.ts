@@ -48,6 +48,12 @@ type FbqWindow = Window & { fbq?: Fbq; _fbq?: Fbq };
 let initializedId: string | null = null;
 let lastPageView: { path: string; at: number } | null = null;
 let lastViewContentId: string | null = null;
+/**
+ * The product view of the page the visitor is on while still undecided. Only
+ * this one event is kept (in memory, never sent) so accepting on a product
+ * page can count that view. Interactions (Contact, Lead) are never kept.
+ */
+let pendingProductView: { path: string; params: Record<string, string | number> } | null = null;
 
 export function normalizePixelId(raw: string | undefined | null): string | null {
   const value = (raw ?? "").trim();
@@ -73,6 +79,7 @@ export function setConsent(choice: TrackingConsent): void {
   } catch {
     /* storage unavailable: the choice lasts for this page only */
   }
+  if (choice === "denied") pendingProductView = null;
   const w = window as FbqWindow;
   if (initializedId && w.fbq) w.fbq("consent", choice === "denied" ? "revoke" : "grant");
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
@@ -154,7 +161,13 @@ export function sendToMetaPixel(
   pixelId: string | null = configuredPixelId(),
 ): void {
   if (typeof window === "undefined" || !pixelId) return;
-  if (getConsent() !== "granted") return;
+  const consent = getConsent();
+  if (consent !== "granted") {
+    if (consent === null && event === "product_view") {
+      pendingProductView = { path: window.location.pathname, params: props };
+    }
+    return;
+  }
   const mapped = mapToMetaEvent(event, props);
   if (!mapped) return;
   if (mapped.name === "PageView") {
@@ -172,9 +185,24 @@ export function sendToMetaPixel(
   fbq("track", mapped.name, mapped.params);
 }
 
+/**
+ * Called right after the visitor accepts: sends the PageView for the current
+ * page and, if the visitor is still on the product page whose view was held
+ * while undecided, that one ViewContent. Nothing else is replayed.
+ */
+export function grantAndFlush(path: string, pixelId: string | null = configuredPixelId()): void {
+  const pending = pendingProductView;
+  pendingProductView = null;
+  sendToMetaPixel("page_view", { path }, pixelId);
+  if (pending && pending.path === window.location.pathname) {
+    sendToMetaPixel("product_view", pending.params, pixelId);
+  }
+}
+
 /** Test helper: forget the module's load and dedupe state. */
 export function _resetMetaPixelForTests(): void {
   initializedId = null;
   lastPageView = null;
   lastViewContentId = null;
+  pendingProductView = null;
 }
