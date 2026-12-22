@@ -38,7 +38,7 @@ describe("MJ-V2-001 acceptance & security invariants", () => {
 
   it("Acceptance #12 & #14: public catalog has zero prices and V2 migration stores all 47 prices under admin RLS", () => {
     const migration = readFileSync(
-      join(process.cwd(), "supabase/migrations/20261222000100_manjoor_v2_rfq_workflow.sql"),
+      join(process.cwd(), "supabase/migrations/20261222192000_manjoor_v2_rfq_workflow.sql"),
       "utf8",
     );
     for (const model of WHOLESALE_MODELS) {
