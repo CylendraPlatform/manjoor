@@ -47,7 +47,7 @@ describe("header quotation CTA (P0: routes to the actual quote cart)", () => {
     expect(screen.getByText("عدد الموديلات")).toBeInTheDocument();
     expect(screen.getByText("مجموع القطع")).toBeInTheDocument();
     expect(screen.queryByText(/المجموع التقديري:/)).not.toBeInTheDocument();
-    expect(screen.getByText("الحد الأدنى للطلب بالجملة: ٥ قطع لكل موديل، و٢٠ قطعة إجمالاً.")).toBeInTheDocument();
+    expect(screen.getByText("لا يوجد حد أدنى للطلب — يمكنك طلب قطعة واحدة أو أكثر من أي موديل.")).toBeInTheDocument();
     // Update + remove actions exist for every line.
     expect(screen.getAllByLabelText(/كمية/)).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: "حذف" })).toHaveLength(3);

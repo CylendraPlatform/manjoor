@@ -100,7 +100,14 @@ export const WHOLESALE_ORDERABILITY_LABEL = "تصنيع حسب الطلب — م
 export const WHOLESALE_PRICE_DISCLAIMER =
   "سعر الجملة يحدد حسب الكمية والموديل بعد مراجعة الطلب، والتصنيع لا يبدأ إلا بعد الاتفاق ودفع العربون.";
 
+export const NO_MINIMUM_ORDER_LINE = "لا يوجد حد أدنى للطلب — يمكنك طلب قطعة واحدة أو أكثر من أي موديل.";
+
+export function hasOrderMinimums(policy: WholesalePolicy = wholesalePolicy): boolean {
+  return policy.minQuantityPerModel > 1 || policy.minTotalQuantity > 1;
+}
+
 export function wholesaleMinimumsLine(policy: WholesalePolicy = wholesalePolicy): string {
+  if (!hasOrderMinimums(policy)) return NO_MINIMUM_ORDER_LINE;
   return `الحد الأدنى للطلب بالجملة: ${arNum(policy.minQuantityPerModel)} قطع لكل موديل، و${arNum(policy.minTotalQuantity)} قطعة إجمالاً.`;
 }
 

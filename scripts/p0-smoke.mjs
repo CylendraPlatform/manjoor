@@ -71,15 +71,16 @@ test('backend migration locks down leads and exposes only the quote RPC', () => 
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.submit_quote_request\(TEXT, JSONB, JSONB\) FROM PUBLIC/);
   assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.submit_quote_request\(TEXT, JSONB, JSONB\) TO anon, authenticated/);
 });
-test('wholesale policy seeds match between frontend config and RPC proposal', () => {
-  // The v2 RPC proposal seeds public.wholesale_policy with the same provisional
-  // minimums the frontend displays (src/config/wholesale.ts). Fail if the two
-  // independently maintained seeds drift apart.
+test('wholesale policy matches between frontend config and latest DB migration', () => {
+  // public.wholesale_policy is set by the latest policy migration; the frontend
+  // fallback (src/config/wholesale.ts) must mirror it so display and validation
+  // match what submit_quote_request enforces.
   const config = src('src/config/wholesale.ts');
   const perModel = config.match(/minQuantityPerModel:\s*(\d+)/)[1];
   const total = config.match(/minTotalQuantity:\s*(\d+)/)[1];
-  const proposal = src('docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql');
-  assert.match(proposal, new RegExp(`VALUES \\(1, ${perModel}, ${total}\\)`));
+  const migration = src('supabase/migrations/20261222204420_manjoor_remove_order_minimums.sql');
+  assert.match(migration, new RegExp(`min_quantity_per_model = ${perModel},`));
+  assert.match(migration, new RegExp(`min_total_quantity = ${total},`));
 });
 
 test('wholesale item cap matches between frontend config and RPC proposal', () => {
