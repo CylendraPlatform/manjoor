@@ -11,8 +11,15 @@ import CommercialInfo from "@/components/marketing/CommercialInfo";
 import { brand } from "@/config/brand";
 import { stemBySlug, stemInquiryPath } from "@/content/stems";
 import { wholesaleModelBySlug } from "@/content/wholesale-catalog";
-import { formatPrice } from "@/lib/format";
-import { WHOLESALE_PRICE_DISCLAIMER, wholesaleMinimumsLine } from "@/lib/wholesale-cart";
+import { galleryImages, primaryImage } from "@/content/product-gallery";
+import { features } from "@/config/features";
+import {
+  WHOLESALE_ORDERABILITY_LABEL,
+  WHOLESALE_PRICE_BY_QUANTITY_LABEL,
+  WHOLESALE_PRICE_DISCLAIMER,
+  WHOLESALE_REQUEST_QUOTE_LABEL,
+  wholesaleMinimumsLine,
+} from "@/lib/wholesale-cart";
 import { loadPublicCatalog } from "@/lib/public-catalog";
 import { resolveProductView, productViewTrackingId } from "@/lib/product-view";
 import { trackEvent } from "@/lib/analytics";
@@ -22,6 +29,40 @@ function Detail({ label, value }: { label: string; value: string }) {
     <div className="rounded-xl bg-white p-3">
       <dt className="text-xs text-manjoor-charcoal/60">{label}</dt>
       <dd className="font-medium">{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * Accessible product gallery: primary image first, thumbnails select the main
+ * image (tap/click), and tapping the main image opens the lightbox. Resets when
+ * remounted per slug (parent passes `key`).
+ */
+function ModelGallery({ images, title, onZoom }: { images: string[]; title: string; onZoom: (src: string) => void }) {
+  const [index, setIndex] = useState(0);
+  const main = images[Math.min(index, images.length - 1)];
+  return (
+    <div>
+      <button type="button" className="block w-full" onClick={() => onZoom(main)} aria-label={`تكبير صورة ${title}`}>
+        {/* First visible product image is prioritized (not lazy). */}
+        <img src={main} alt={title} className="h-80 w-full rounded-3xl object-cover md:h-[28rem]" />
+      </button>
+      {images.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`صور ${title}`}>
+          {images.map((src, idx) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setIndex(idx)}
+              aria-current={idx === index ? "true" : undefined}
+              aria-label={`عرض صورة ${idx + 1} من ${images.length} لـ ${title}`}
+              className={`rounded-lg ${idx === index ? "ring-2 ring-manjoor-brass" : "ring-1 ring-manjoor-sand"}`}
+            >
+              <img src={src} alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -38,10 +79,12 @@ export default function ProductPage() {
   const view = resolveProductView({ model, product, stem });
   const [active, setActive] = useState<string | null>(null);
 
+  // Keyed on the stable id: `view` is a new object on every render.
+  const viewTrackingId = view ? productViewTrackingId(view) : null;
   useEffect(() => {
-    if (!view) return;
-    trackEvent("product_view", { product_id: productViewTrackingId(view) });
-  }, [view]);
+    if (!viewTrackingId) return;
+    trackEvent("product_view", { product_id: viewTrackingId });
+  }, [viewTrackingId]);
 
   useEffect(() => {
     if (!view) return;
@@ -52,15 +95,11 @@ export default function ProductPage() {
     if (view.kind === "model") {
       data["@type"] = "Product";
       data.name = view.model.title;
-      data.description = `${view.model.title} — الطول ${view.model.lengthCm} سم. ${WHOLESALE_PRICE_DISCLAIMER}`;
+      data.sku = view.model.id;
+      data.description = `${view.model.title} — الطول ${view.model.lengthCm} سم. ${WHOLESALE_PRICE_BY_QUANTITY_LABEL}.`;
       data.brand = { "@type": "Brand", name: brand.ar };
-      data.image = view.model.image;
-      data.offers = {
-        "@type": "Offer",
-        priceCurrency: "IQD",
-        price: view.model.priceIqd,
-        availability: "https://schema.org/PreOrder",
-      };
+      data.image = primaryImage(view.model);
+      // V2: Never emit numeric price in public JSON-LD.
     } else if (view.kind === "database") {
       const p = view.product;
       data["@type"] = "Product";
@@ -68,7 +107,7 @@ export default function ProductPage() {
       data.description = p.description ?? undefined;
       data.brand = { "@type": "Brand", name: brand.ar };
       if (p.images[0]) data.image = p.images[0];
-      if (p.pricePublic && p.price != null) {
+      if (features.showPublicPrices && p.pricePublic && p.price != null) {
         data.offers = {
           "@type": "Offer",
           priceCurrency: "IQD",
@@ -119,26 +158,21 @@ export default function ProductPage() {
         )}
         {view?.kind === "model" && (
           <div className="mt-6 grid gap-8 md:grid-cols-2">
-            <div>
-              <button type="button" className="block w-full" onClick={() => setActive(view.model.image)}>
-                <img src={view.model.image} alt={view.model.title} className="h-80 w-full rounded-3xl object-cover md:h-[28rem]" />
-              </button>
-            </div>
+            <ModelGallery key={view.model.slug} images={galleryImages(view.model)} title={view.model.title} onZoom={setActive} />
             <div>
               <h1 className="text-3xl font-extrabold text-manjoor-walnut">{view.model.title}</h1>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <Detail label="رقم الموديل" value={view.model.id} />
+                <Detail label="رمز المنتج" value={view.model.id} />
                 <Detail label="الطول" value={`${view.model.lengthCm} سم`} />
-                <Detail label="السعر الأولي للقطعة" value={formatPrice(view.model.priceIqd)} />
-                <Detail label="العملة" value="دينار عراقي" />
+                <Detail label="التسعير" value={WHOLESALE_PRICE_BY_QUANTITY_LABEL} />
+                <Detail label="حالة الطلب" value={WHOLESALE_ORDERABILITY_LABEL} />
               </dl>
-              <p className="mt-4 text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_PRICE_DISCLAIMER}</p>
+              <p className="mt-4 text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_REQUEST_QUOTE_LABEL} — {WHOLESALE_PRICE_DISCLAIMER}</p>
               <p className="mt-2 text-xs leading-6 text-manjoor-charcoal/60">{wholesaleMinimumsLine()}</p>
-              <p className="mt-2 text-xs leading-6 text-manjoor-charcoal/60">لا نعرض مخزوناً أو توفراً — تُؤكد التفاصيل بعد مراجعة الطلب.</p>
               <div className="mt-6 flex flex-col gap-3">
                 <QuoteButton
                   showQuantity
-                  product={{ productId: view.model.productId, slug: view.model.slug, name: view.model.title, imageUrl: view.model.image, unitPriceIqd: view.model.priceIqd }}
+                  product={{ productId: view.model.productId, slug: view.model.slug, name: view.model.title, imageUrl: primaryImage(view.model) }}
                 />
                 <WhatsAppCta topic="product" model={view.model.slug} productName={view.model.title} productRef={view.model.id} label="اسأل عن هذا الموديل عبر واتساب" />
               </div>
@@ -169,13 +203,13 @@ export default function ProductPage() {
                 <Detail label="الأبعاد" value={view.product.dimensions ?? "تُؤكد مع العرض"} />
                 <Detail label="التشطيب" value={view.product.finishes ?? "يُؤكد مع العرض"} />
                 <Detail label="الحد الأدنى" value={view.product.moq != null ? String(view.product.moq) : "يُؤكد مع العرض"} />
-                <Detail label="السعر" value={view.product.pricePublic && view.product.price != null ? `${view.product.price.toLocaleString("ar-IQ")} د.ع` : "بعد التأكيد"} />
-                <Detail label="مدة التجهيز" value={view.product.leadTime ?? "تُذكر بعد مراجعة الطلب"} />
+                <Detail label="التسعير" value={features.showPublicPrices && view.product.pricePublic && view.product.price != null ? `${view.product.price.toLocaleString("ar-IQ")} د.ع` : WHOLESALE_PRICE_BY_QUANTITY_LABEL} />
+                <Detail label="مدة التجهيز" value={view.product.leadTime ?? "تُحدد بعد مراجعة الطلب"} />
               </dl>
               <div className="mt-6 flex flex-col gap-3">
                 <QuoteButton
                   showQuantity
-                  product={{ productId: view.product.id, slug: view.product.slug, name: view.product.name, imageUrl: view.product.images[0] ?? null, unitPriceIqd: view.product.pricePublic && view.product.price != null ? view.product.price : null }}
+                  product={{ productId: view.product.id, slug: view.product.slug, name: view.product.name, imageUrl: view.product.images[0] ?? null }}
                 />
                 <WhatsAppCta topic="product" model={view.product.slug} productName={view.product.name} productRef={view.product.slug} label="اسأل عن هذا المنتج" />
               </div>

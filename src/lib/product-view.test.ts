@@ -10,7 +10,6 @@ const model: WholesaleModel = {
   slug: "mj-cat-022",
   title: "بكار خشبي — MJ-CAT-022",
   lengthCm: 40,
-  priceIqd: 10000,
   image: "/products/mj-cat-022.jpg",
   sourceFile: "incoming-products/photos_numbered/MJ-CAT-022.jpg",
 };

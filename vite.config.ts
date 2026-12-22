@@ -24,9 +24,7 @@ export default defineConfig(({ mode }) => ({
     modulePreload: false,
     minify: true,
     rollupOptions: {
-      output: {
-        inlineDynamicImports: true,
-      }
+      output: mode === "capacitor" ? { inlineDynamicImports: true } : {},
     }
   }
 }));

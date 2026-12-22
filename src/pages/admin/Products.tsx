@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/supabase/db";
+import { ADMIN_PRODUCTS_VIEW, type AdminProductWithCategory } from "@/lib/admin-products";
 import { formatPrice } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +19,8 @@ export default function AdminProducts() {
     const { data: products, isLoading } = useQuery({
         queryKey: ["admin-products"],
         queryFn: async () => {
-            const { data, error } = await supabase
-                .from("products")
+            const { data, error } = await db
+                .from(ADMIN_PRODUCTS_VIEW)
                 .select(`
           *,
           categories(name)
@@ -26,7 +28,7 @@ export default function AdminProducts() {
                 .order("created_at", { ascending: false });
 
             if (error) throw error;
-            return data;
+            return (data ?? []) as AdminProductWithCategory[];
         }
     });
 

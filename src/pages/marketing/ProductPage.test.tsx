@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProductPage from "./ProductPage";
@@ -15,8 +15,8 @@ const dbProduct: PublicProduct = {
   name: MJ22.title,
   description: null,
   images: [MJ22.image],
-  price: MJ22.priceIqd,
-  pricePublic: true,
+  price: null,
+  pricePublic: false,
   stock: null,
   material: null,
   dimensions: "الطول: 40 سم",
@@ -68,16 +68,20 @@ describe("ProductPage — P0 duplicate detail regression", () => {
     const heading = await screen.findByRole("heading", { level: 1, name: MJ22.title });
     expect(heading).toBeInTheDocument();
 
-    // One title, one primary image, one price, one add-to-quote, one product WhatsApp CTA.
+    // One title, one primary image, one add-to-quote, one product WhatsApp CTA, and zero numeric prices.
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(document.querySelectorAll(`img[src="${MJ22.image}"]`)).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /أضف إلى طلب عرض السعر/ })).toHaveLength(1);
     const main = document.querySelector("main");
     expect(main?.querySelectorAll('a[href*="wa.me"]')).toHaveLength(1);
-    expect(countOccurrences(document.body.textContent ?? "", "١٠٬٠٠٠ د.ع")).toBe(1);
+    expect(document.body.textContent ?? "").not.toContain("١٠٬٠٠٠ د.ع");
+    expect(document.body.textContent ?? "").not.toContain("10000");
+    expect(screen.getByText("سعر الجملة يحدد حسب الكمية")).toBeInTheDocument();
 
-    // One JSON-LD script and one CommercialInfo section.
-    expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
+    // One JSON-LD script without offers.price, and one CommercialInfo section.
+    const jsonLd = document.querySelectorAll("script#manjoor-product-jsonld");
+    expect(jsonLd).toHaveLength(1);
+    expect(jsonLd[0].textContent ?? "").not.toContain('"price"');
     expect(screen.getAllByText("معلومات تجارية")).toHaveLength(1);
   });
 
@@ -88,7 +92,7 @@ describe("ProductPage — P0 duplicate detail regression", () => {
     await screen.findByRole("heading", { level: 1, name: MJ22.title });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(document.querySelectorAll(`img[src="${MJ22.image}"]`)).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /أضف إلى طلب عرض السعر/ })).toHaveLength(1);
     expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
     // No "unavailable" warning may appear while a local model renders.
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -100,8 +104,40 @@ describe("ProductPage — P0 duplicate detail regression", () => {
 
     await screen.findByRole("heading", { level: 1, name: dbOnlyProduct.name });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /أضف إلى طلب عرض السعر/ })).toHaveLength(1);
     expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
     expect(screen.getAllByText("معلومات تجارية")).toHaveLength(1);
+  });
+});
+
+describe("ProductPage — Phase 08 gallery", () => {
+  it("shows the -a edited image as the main image with the original as a thumbnail (mj-cat-022)", async () => {
+    loadPublicCatalog.mockResolvedValue({ state: "unavailable", products: [], message: "" });
+    renderPage("mj-cat-022");
+    await screen.findByRole("heading", { level: 1, name: MJ22.title });
+
+    const main = screen.getByAltText(MJ22.title) as HTMLImageElement;
+    expect(main.getAttribute("src")).toBe("/products/mj-cat-022-a.webp");
+    // Original jpg is retained as a selectable thumbnail.
+    const thumbs = screen.getAllByRole("button", { name: /عرض صورة/ });
+    expect(thumbs.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("swaps the main image when a thumbnail is tapped, with no duplicate thumbnails (mj-cat-004)", async () => {
+    loadPublicCatalog.mockResolvedValue({ state: "unavailable", products: [], message: "" });
+    const MJ4 = wholesaleModelBySlug("mj-cat-004")!;
+    renderPage("mj-cat-004");
+    await screen.findByRole("heading", { level: 1, name: MJ4.title });
+
+    const main = () => screen.getByAltText(MJ4.title) as HTMLImageElement;
+    expect(main().getAttribute("src")).toBe("/products/mj-cat-004-a.webp");
+
+    const thumbs = screen.getAllByRole("button", { name: /عرض صورة/ });
+    expect(thumbs).toHaveLength(3); // primary + -a1 + original
+    fireEvent.click(thumbs[2]); // original jpg
+    expect(main().getAttribute("src")).toBe("/products/mj-cat-004.jpg");
+
+    const thumbSrcs = thumbs.map((b) => b.querySelector("img")?.getAttribute("src"));
+    expect(new Set(thumbSrcs).size).toBe(thumbSrcs.length);
   });
 });

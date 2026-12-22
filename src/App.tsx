@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,19 +28,19 @@ import Offers from "./pages/Offers";
 import TrackOrder from "./pages/TrackOrder";
 import Wishlist from "./pages/Wishlist";
 import AdminLogin from "./pages/admin/Login";
-import AdminDashboard from "./pages/admin/Dashboard";
-import AdminOrders from "./pages/admin/Orders";
-import AdminOrderDetail from "./pages/admin/OrderDetail";
-import AdminProducts from "./pages/admin/Products";
-import AdminProductForm from "./pages/admin/ProductForm";
-import AdminCategories from "./pages/admin/Categories";
-import AdminInventory from "./pages/admin/Inventory";
-import AdminDelivery from "./pages/admin/Delivery";
-import AdminCoupons from "./pages/admin/Coupons";
-import AdminAgents from "./pages/admin/Agents";
-import AdminUsers from "./pages/admin/Users";
-import AdminLoyalty from "./pages/admin/Loyalty";
-import AdminLeads from "./pages/admin/Leads";
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const AdminOrders = lazy(() => import("./pages/admin/Orders"));
+const AdminOrderDetail = lazy(() => import("./pages/admin/OrderDetail"));
+const AdminProducts = lazy(() => import("./pages/admin/Products"));
+const AdminProductForm = lazy(() => import("./pages/admin/ProductForm"));
+const AdminCategories = lazy(() => import("./pages/admin/Categories"));
+const AdminInventory = lazy(() => import("./pages/admin/Inventory"));
+const AdminDelivery = lazy(() => import("./pages/admin/Delivery"));
+const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
+const AdminAgents = lazy(() => import("./pages/admin/Agents"));
+const AdminUsers = lazy(() => import("./pages/admin/Users"));
+const AdminLoyalty = lazy(() => import("./pages/admin/Loyalty"));
+const AdminLeads = lazy(() => import("./pages/admin/Leads"));
 import AgentOrders from "./pages/AgentOrders";
 import AdminLayout from "./components/AdminLayout";
 import FlyingCartAnimation from "./components/FlyingCartAnimation";
@@ -71,6 +72,7 @@ const App = () => (
       <AppRouter>
         <CapacitorAppWrapper>
         <NotificationHub />
+          <Suspense fallback={<div className="flex min-h-screen items-center justify-center">جارٍ التحميل…</div>}>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={marketing(<HomePage />)} />
@@ -187,6 +189,7 @@ const App = () => (
 
             <Route path="*" element={features.publicSite ? <NotFound /> : <InternalOnly />} />
           </Routes>
+          </Suspense>
         <BottomNav />
         </CapacitorAppWrapper>
       </AppRouter>

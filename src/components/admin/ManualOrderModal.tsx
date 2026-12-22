@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/supabase/db";
+import { ADMIN_PRODUCTS_VIEW, type AdminProductRow } from "@/lib/admin-products";
 import type { Tables, Json } from "@/integrations/supabase/types";
 import { getErrorMessage } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -45,12 +47,12 @@ export default function ManualOrderModal({ open, onOpenChange }: ManualOrderModa
         queryKey: ["admin-products-search", searchProduct],
         queryFn: async () => {
             if (!searchProduct) return [];
-            const { data } = await supabase
-                .from("products")
+            const { data } = await db
+                .from(ADMIN_PRODUCTS_VIEW)
                 .select("*")
                 .ilike("name", `%${searchProduct}%`)
                 .limit(5);
-            return data || [];
+            return (data ?? []) as AdminProductRow[];
         },
         enabled: searchProduct.length > 1
     });

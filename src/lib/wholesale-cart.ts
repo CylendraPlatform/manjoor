@@ -93,8 +93,12 @@ export function assessWholesaleCart(
 
 const arNum = (value: number) => value.toLocaleString("ar-IQ");
 
+export const WHOLESALE_PRICE_BY_QUANTITY_LABEL = "سعر الجملة يحدد حسب الكمية";
+export const WHOLESALE_REQUEST_QUOTE_LABEL = "اطلب عرض سعر من المعمل";
+export const WHOLESALE_ORDERABILITY_LABEL = "تصنيع حسب الطلب — متاح لطلب عرض سعر";
+
 export const WHOLESALE_PRICE_DISCLAIMER =
-  "الأسعار أولية وقابلة للتفاوض حسب الكميات، ويُحدد المبلغ النهائي بعد مراجعة الطلب.";
+  "سعر الجملة يحدد حسب الكمية والموديل بعد مراجعة الطلب، والتصنيع لا يبدأ إلا بعد الاتفاق ودفع العربون.";
 
 export function wholesaleMinimumsLine(policy: WholesalePolicy = wholesalePolicy): string {
   return `الحد الأدنى للطلب بالجملة: ${arNum(policy.minQuantityPerModel)} قطع لكل موديل، و${arNum(policy.minTotalQuantity)} قطعة إجمالاً.`;

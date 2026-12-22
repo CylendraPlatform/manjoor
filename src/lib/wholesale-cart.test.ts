@@ -167,7 +167,7 @@ describe("wholesale cart Arabic messaging", () => {
   });
 
   it("keeps the required disclaimer text", () => {
-    expect(WHOLESALE_PRICE_DISCLAIMER).toContain("الأسعار أولية وقابلة للتفاوض حسب الكميات");
-    expect(WHOLESALE_PRICE_DISCLAIMER).toContain("يُحدد المبلغ النهائي بعد مراجعة الطلب");
+    expect(WHOLESALE_PRICE_DISCLAIMER).toContain("سعر الجملة يحدد حسب الكمية");
+    expect(WHOLESALE_PRICE_DISCLAIMER).toContain("العربون");
   });
 });

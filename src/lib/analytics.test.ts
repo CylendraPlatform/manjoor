@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { captureAttribution, getAttribution, trackEvent, _getEventBuffer } from "./analytics";
 
 beforeEach(() => { try { localStorage.clear(); } catch { /* ignore */ } });
@@ -18,5 +18,18 @@ describe("analytics", () => {
     const last = _getEventBuffer().at(-1)!;
     expect(last.event).toBe("add_to_quote");
     expect(JSON.stringify(last.props)).not.toMatch(/phone|name/i);
+  });
+});
+
+describe("analytics → Meta Pixel sink", () => {
+  it("forwards each tracked event and its own props (not attribution) to the pixel sink", async () => {
+    vi.resetModules();
+    const send = vi.fn();
+    vi.doMock("./meta-pixel", () => ({ sendToMetaPixel: send }));
+    const mod = await import("./analytics");
+    mod.captureAttribution("?utm_source=instagram", "/", "");
+    mod.trackEvent("product_view", { product_id: "p1" });
+    expect(send).toHaveBeenCalledWith("product_view", { product_id: "p1" });
+    vi.doUnmock("./meta-pixel");
   });
 });
