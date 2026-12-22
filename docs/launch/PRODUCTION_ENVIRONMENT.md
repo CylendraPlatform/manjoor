@@ -12,7 +12,7 @@ VITE_ENABLE_LEAD_SUBMISSION=true
 VITE_ENABLE_PUBLIC_SALES=false
 VITE_ALLOW_INDEXING=false
 VITE_ENABLE_WORKSHOP_PRODUCT_PROMO=false
-VITE_BUSINESS_WHATSAPP=9647871857930
+VITE_BUSINESS_WHATSAPP=9647904574616
 VITE_SITE_ORIGIN=https://manjoor.netlify.app
 ```
 
@@ -29,7 +29,7 @@ Pending (not done in this repo): rotate the database password that previously ap
 
 ## WhatsApp
 
-Temporary sales number: `9647871857930` (`https://wa.me/9647871857930`).
+Business WhatsApp number (owner-provided 2026-12-22): `+964 790 457 4616` = `9647904574616` (`https://wa.me/9647904574616`). Previous temporary number: `9647871857930`.
 
 Normalized in `src/lib/whatsapp.ts` from `VITE_BUSINESS_WHATSAPP` (fallback `brand.contact.whatsapp`, currently empty). Empty config hides CTAs. Links never use a visitor phone.
 

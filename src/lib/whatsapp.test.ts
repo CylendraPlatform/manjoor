@@ -6,19 +6,20 @@ import {
   toWaNumber,
 } from "./whatsapp";
 
-const TEST_NUMBER = "9647871857930";
+const TEST_NUMBER = "9647904574616";
 
 describe("WhatsApp number normalization", () => {
   it("strips non-digits", () => {
-    expect(toWaNumber("+964 787-185-7930")).toBe("9647871857930");
+    expect(toWaNumber("+964 790-457-4616")).toBe("9647904574616");
   });
 
   it("converts a local Iraqi 07 number to wa.me format", () => {
-    expect(normalizeBusinessWhatsApp("07871857930")).toBe(TEST_NUMBER);
+    expect(normalizeBusinessWhatsApp("07904574616")).toBe(TEST_NUMBER);
+    expect(normalizeBusinessWhatsApp("+964 790 457 4616")).toBe(TEST_NUMBER);
   });
 
   it("accepts the international test number", () => {
-    expect(normalizeBusinessWhatsApp("+9647871857930")).toBe(TEST_NUMBER);
+    expect(normalizeBusinessWhatsApp("+9647904574616")).toBe(TEST_NUMBER);
   });
 
   it("rejects empty or non-Iraqi values", () => {

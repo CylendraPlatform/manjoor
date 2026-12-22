@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ContactPage from "./ContactPage";
 
 // A real, normalizable Iraqi business number so isWhatsAppConfigured() is true.
-const BUSINESS = "9647871857930";
+const BUSINESS = "9647904574616";
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
