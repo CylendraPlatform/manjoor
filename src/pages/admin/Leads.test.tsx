@@ -42,11 +42,12 @@ const SAMPLE_LEAD: staffLeads.StaffLead = {
 
 function renderAdminLeads() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <AdminLeads />
     </QueryClientProvider>,
   );
+  return { ...view, client };
 }
 
 describe("AdminLeads V2 negotiation & deposit guard", () => {
@@ -101,5 +102,82 @@ describe("AdminLeads V2 negotiation & deposit guard", () => {
 
     const prodBtn = screen.getByRole("button", { name: /نقل إلى: قيد التصنيع/ });
     expect(prodBtn).toBeDisabled();
+  });
+});
+
+describe("AdminLeads concurrent edit protection (Codex P2 regression)", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const OTHER_ADMIN_VERSION: staffLeads.StaffLead = {
+    ...SAMPLE_LEAD,
+    updatedAt: "2026-12-22T11:00:00Z",
+    followUpNotes: "ملاحظة من مدير آخر",
+    agreedPriceIqd: 290000,
+  };
+
+  it("never saves stale form values with another admin's newer updatedAt after a background refetch", async () => {
+    const fetchSpy = vi
+      .spyOn(staffLeads, "fetchStaffLeads")
+      .mockResolvedValueOnce({ ok: true, leads: [SAMPLE_LEAD] })
+      .mockResolvedValue({ ok: true, leads: [OTHER_ADMIN_VERSION] });
+    vi.spyOn(staffLeads, "fetchInternalModelPrices").mockResolvedValue({ "MJ-CAT-001": 15000 });
+    const updateSpy = vi.spyOn(staffLeads, "updateStaffLead").mockResolvedValue();
+
+    const { client } = renderAdminLeads();
+    fireEvent.click(await screen.findByText("MJ-RFQ-000001"));
+
+    // Admin A edits the form from the 10:00 snapshot.
+    fireEvent.change(screen.getByLabelText("ملاحظات الإدارة"), { target: { value: "ملاحظتي القديمة" } });
+
+    // Admin B saved meanwhile; a window-focus refetch brings the 11:00 row.
+    await client.invalidateQueries({ queryKey: ["staff-leads"] });
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/تم تعديل هذا الطلب من جلسة أخرى/);
+    const saveBtn = screen.getByRole("button", { name: "حفظ التعديلات" });
+    expect(saveBtn).toBeDisabled();
+    fireEvent.click(saveBtn);
+    expect(updateSpy).not.toHaveBeenCalled();
+
+    // Loading the newer version replaces the form with admin B's values; saving then uses 11:00.
+    fireEvent.click(screen.getByRole("button", { name: "تحميل أحدث نسخة" }));
+    expect(screen.getByLabelText("ملاحظات الإدارة")).toHaveValue("ملاحظة من مدير آخر");
+    fireEvent.click(screen.getByRole("button", { name: "حفظ التعديلات" }));
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledWith(
+        "lead-1",
+        expect.objectContaining({
+          expectedUpdatedAt: "2026-12-22T11:00:00Z",
+          followUpNotes: "ملاحظة من مدير آخر",
+          agreedPriceIqd: 290000,
+        }),
+      );
+    });
+  });
+
+  it("sends the snapshot timestamp it was edited from, and does not flag its own save as a conflict", async () => {
+    const SAVED_VERSION: staffLeads.StaffLead = { ...SAMPLE_LEAD, updatedAt: "2026-12-22T12:00:00Z", followUpNotes: "تم الحفظ" };
+    vi.spyOn(staffLeads, "fetchStaffLeads")
+      .mockResolvedValueOnce({ ok: true, leads: [SAMPLE_LEAD] })
+      .mockResolvedValue({ ok: true, leads: [SAVED_VERSION] });
+    vi.spyOn(staffLeads, "fetchInternalModelPrices").mockResolvedValue({ "MJ-CAT-001": 15000 });
+    const updateSpy = vi.spyOn(staffLeads, "updateStaffLead").mockResolvedValue();
+
+    renderAdminLeads();
+    fireEvent.click(await screen.findByText("MJ-RFQ-000001"));
+    fireEvent.change(screen.getByLabelText("ملاحظات الإدارة"), { target: { value: "تم الحفظ" } });
+    fireEvent.click(screen.getByRole("button", { name: "حفظ التعديلات" }));
+
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledWith(
+        "lead-1",
+        expect.objectContaining({ expectedUpdatedAt: "2026-12-22T10:00:00Z", followUpNotes: "تم الحفظ" }),
+      );
+    });
+    // After the post-save refetch the form re-syncs to 12:00: no conflict banner, saving stays enabled.
+    await waitFor(() => expect(screen.getByRole("button", { name: "حفظ التعديلات" })).not.toBeDisabled());
+    expect(screen.queryByText(/تم تعديل هذا الطلب من جلسة أخرى/)).not.toBeInTheDocument();
   });
 });
