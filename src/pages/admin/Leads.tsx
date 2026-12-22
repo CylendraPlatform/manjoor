@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchInternalModelPrices, fetchStaffLeads, updateStaffLead, type StaffLead } from "@/lib/staff-leads";
+import {
+  fetchInternalModelPrices,
+  fetchStaffLeads,
+  updateStaffLead,
+  type StaffLead,
+  type StaffLeadsResult,
+} from "@/lib/staff-leads";
 import {
   calculateRemainingBalance,
   canTransition,
@@ -30,6 +36,10 @@ export default function AdminLeads() {
   const leads = useQuery({ queryKey: ["staff-leads"], queryFn: fetchStaffLeads });
   const internalPrices = useQuery({ queryKey: ["internal-model-prices"], queryFn: fetchInternalModelPrices });
   const [selected, setSelected] = useState<string | null>(null);
+  // updated_at of the row the form values were copied from. Used for the
+  // optimistic-concurrency check so a background refetch can never pair
+  // another admin's newer timestamp with this form's stale values.
+  const [snapshotUpdatedAt, setSnapshotUpdatedAt] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [quotedPrice, setQuotedPrice] = useState("");
   const [agreedPrice, setAgreedPrice] = useState("");
@@ -51,6 +61,7 @@ export default function AdminLeads() {
 
   const selectLead = (lead: StaffLead) => {
     setSelected(lead.id);
+    setSnapshotUpdatedAt(lead.updatedAt);
     setNote(lead.followUpNotes ?? "");
     setQuotedPrice(lead.quotedPriceIqd != null ? String(lead.quotedPriceIqd) : "");
     setAgreedPrice(lead.agreedPriceIqd != null ? String(lead.agreedPriceIqd) : "");
@@ -61,13 +72,15 @@ export default function AdminLeads() {
     setActionError("");
   };
 
+  const isStale = current !== null && snapshotUpdatedAt !== current.updatedAt;
+
   const parsedQuoted = toIntOrNull(quotedPrice);
   const parsedAgreed = toIntOrNull(agreedPrice);
   const parsedDeposit = toIntOrNull(depositAmount);
   const remainingBalance = calculateRemainingBalance(parsedAgreed, parsedDeposit);
 
   const saveOrMove = async (nextStatus: LeadStatus) => {
-    if (!current) return;
+    if (!current || isStale) return;
     if (
       nextStatus !== current.status &&
       !canTransition(current.status, nextStatus, {
@@ -89,7 +102,7 @@ export default function AdminLeads() {
       await updateStaffLead(current.id, {
         currentStatus: current.status,
         nextStatus,
-        expectedUpdatedAt: current.updatedAt,
+        expectedUpdatedAt: snapshotUpdatedAt,
         followUpNotes: note,
         quotedPriceIqd: parsedQuoted,
         agreedPriceIqd: parsedAgreed,
@@ -99,6 +112,11 @@ export default function AdminLeads() {
         agreedTerms: agreedTerms || null,
       });
       await queryClient.invalidateQueries({ queryKey: ["staff-leads"] });
+      // Re-sync the form to the row we just saved so our own save is not
+      // reported as a conflict.
+      const refreshed = queryClient.getQueryData<StaffLeadsResult>(["staff-leads"]);
+      const saved = refreshed?.ok ? refreshed.leads.find((lead) => lead.id === current.id) : undefined;
+      if (saved) selectLead(saved);
     } catch (error) {
       setActionError(getErrorMessage(error));
     } finally {
@@ -260,10 +278,25 @@ export default function AdminLeads() {
                 <textarea className="mt-1 w-full rounded-lg border p-2 text-sm" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
 
+              {isStale && (
+                <div role="alert" className="space-y-2 rounded-lg border border-destructive p-3 text-sm">
+                  <p className="font-bold text-destructive">
+                    تم تعديل هذا الطلب من جلسة أخرى. حمّل أحدث نسخة قبل الحفظ؛ ستُستبدل القيم غير المحفوظة في النموذج.
+                  </p>
+                  <button
+                    type="button"
+                    className="rounded-full border px-3 py-1 text-xs font-medium"
+                    onClick={() => selectLead(current)}
+                  >
+                    تحميل أحدث نسخة
+                  </button>
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  disabled={saving}
+                  disabled={saving || isStale}
                   className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
                   onClick={() => saveOrMove(current.status)}
                 >
@@ -279,7 +312,7 @@ export default function AdminLeads() {
                     <button
                       key={next}
                       type="button"
-                      disabled={saving || !allowed}
+                      disabled={saving || isStale || !allowed}
                       title={!allowed ? "يتطلب تأكيد الاتفاق واستلام العربون أولاً" : undefined}
                       className="rounded-full border px-3 py-2 text-xs font-medium disabled:opacity-40"
                       onClick={() => saveOrMove(next)}
