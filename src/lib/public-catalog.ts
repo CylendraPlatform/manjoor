@@ -1,4 +1,5 @@
 import { db } from "@/integrations/supabase/db";
+import { features } from "@/config/features";
 import { getErrorMessage } from "@/lib/utils";
 import { OFFERING_DIRECTIONS, type OfferingDirection } from "@/content/offerings";
 
@@ -68,8 +69,8 @@ export function toPublicProduct(
     name: record.name,
     description,
     images,
-    price: asNumber(record.price),
-    pricePublic: record.price_public === true,
+    price: features.showPublicPrices ? asNumber(record.price) : null,
+    pricePublic: features.showPublicPrices && record.price_public === true,
     stock: asNumber(record.stock),
     material: asString(record.material),
     dimensions: asString(record.dimensions) ?? asString(record.size),
@@ -122,10 +123,14 @@ async function loadCategories(): Promise<Map<string, { name: string; slug: strin
   return categories;
 }
 
+const PUBLIC_PRODUCT_COLUMNS_NO_PRICE =
+  "id,slug,name,description,images,stock,material,dimensions,finishes,moq,lead_time,category_id,is_active,public_approved,created_at";
+
 export async function loadPublicCatalog(): Promise<CatalogSnapshot> {
   try {
+    const selectColumns = features.showPublicPrices ? "*" : PUBLIC_PRODUCT_COLUMNS_NO_PRICE;
     const [productResult, categories] = await Promise.all([
-      db.from("products").select("*").limit(200),
+      db.from("products").select(selectColumns).limit(200),
       loadCategories(),
     ]);
     if (productResult.error) {

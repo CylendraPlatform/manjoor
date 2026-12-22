@@ -8,9 +8,18 @@ describe("lead validation", () => {
   it("accepts a valid quote request", () => {
     const r = quoteRequestSchema.safeParse({
       name: "أحمد", phone: "07701234567", governorate: "كربلاء", preferredContact: "whatsapp",
+      consent: true,
       items: [{ productId: uuid, name: "صندوق", quantity: 20 }],
     });
     expect(r.success).toBe(true);
+  });
+  it("rejects quote request without WhatsApp consent", () => {
+    const r = quoteRequestSchema.safeParse({
+      name: "أحمد", phone: "07701234567", governorate: "كربلاء", preferredContact: "whatsapp",
+      consent: false,
+      items: [{ productId: uuid, name: "صندوق", quantity: 20 }],
+    });
+    expect(r.success).toBe(false);
   });
   it("rejects zero/negative quantities", () => {
     const r = quoteRequestSchema.safeParse({
@@ -36,6 +45,7 @@ describe("lead validation", () => {
     }
     await expect(submitQuoteRequest({
       name: "أحمد", phone: "07701234567", governorate: "كربلاء", preferredContact: "whatsapp",
+      consent: true,
       items: [{ productId: uuid, name: "صندوق", quantity: 20 }],
     })).rejects.toBeInstanceOf(LeadSubmissionDisabledError);
   });

@@ -15,8 +15,8 @@ const dbProduct: PublicProduct = {
   name: MJ22.title,
   description: null,
   images: [MJ22.image],
-  price: MJ22.priceIqd,
-  pricePublic: true,
+  price: null,
+  pricePublic: false,
   stock: null,
   material: null,
   dimensions: "الطول: 40 سم",
@@ -68,16 +68,20 @@ describe("ProductPage — P0 duplicate detail regression", () => {
     const heading = await screen.findByRole("heading", { level: 1, name: MJ22.title });
     expect(heading).toBeInTheDocument();
 
-    // One title, one primary image, one price, one add-to-quote, one product WhatsApp CTA.
+    // One title, one primary image, one add-to-quote, one product WhatsApp CTA, and zero numeric prices.
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(document.querySelectorAll(`img[src="${MJ22.image}"]`)).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /أضف إلى طلب عرض السعر/ })).toHaveLength(1);
     const main = document.querySelector("main");
     expect(main?.querySelectorAll('a[href*="wa.me"]')).toHaveLength(1);
-    expect(countOccurrences(document.body.textContent ?? "", "١٠٬٠٠٠ د.ع")).toBe(1);
+    expect(document.body.textContent ?? "").not.toContain("١٠٬٠٠٠ د.ع");
+    expect(document.body.textContent ?? "").not.toContain("10000");
+    expect(screen.getByText("سعر الجملة يحدد حسب الكمية")).toBeInTheDocument();
 
-    // One JSON-LD script and one CommercialInfo section.
-    expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
+    // One JSON-LD script without offers.price, and one CommercialInfo section.
+    const jsonLd = document.querySelectorAll("script#manjoor-product-jsonld");
+    expect(jsonLd).toHaveLength(1);
+    expect(jsonLd[0].textContent ?? "").not.toContain('"price"');
     expect(screen.getAllByText("معلومات تجارية")).toHaveLength(1);
   });
 
@@ -88,7 +92,7 @@ describe("ProductPage — P0 duplicate detail regression", () => {
     await screen.findByRole("heading", { level: 1, name: MJ22.title });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(document.querySelectorAll(`img[src="${MJ22.image}"]`)).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /أضف إلى طلب عرض السعر/ })).toHaveLength(1);
     expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
     // No "unavailable" warning may appear while a local model renders.
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -100,7 +104,7 @@ describe("ProductPage — P0 duplicate detail regression", () => {
 
     await screen.findByRole("heading", { level: 1, name: dbOnlyProduct.name });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /أضف لطلب العرض/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /أضف إلى طلب عرض السعر/ })).toHaveLength(1);
     expect(document.querySelectorAll("script#manjoor-product-jsonld")).toHaveLength(1);
     expect(screen.getAllByText("معلومات تجارية")).toHaveLength(1);
   });

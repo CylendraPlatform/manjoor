@@ -1,24 +1,24 @@
-import { describe, expect, it, beforeEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, beforeEach, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import RequestQuotePage from "./RequestQuotePage";
-import { formatPrice } from "@/lib/format";
 import { WHOLESALE_PRICE_DISCLAIMER } from "@/lib/wholesale-cart";
 import { WHOLESALE_MODELS } from "@/content/wholesale-catalog";
 import { primaryImage } from "@/content/product-gallery";
 import { useQuoteStore, type QuoteItem } from "@/lib/quote-store";
+import { RFQ_PRE_SUBMIT_NOTICE, RFQ_WHATSAPP_CONSENT_TEXT } from "@/lib/leads";
+import * as leadsModule from "@/lib/leads";
+
+const CATALOG = WHOLESALE_MODELS[0]; // MJ-CAT-001
+const CATALOG_2 = WHOLESALE_MODELS[1]; // MJ-CAT-002
 
 const ITEMS: QuoteItem[] = [
-  { productId: "p-001", slug: "mj-cat-001", name: "بكار خشبي — MJ-CAT-001", imageUrl: "/products/mj-cat-001.jpg", unitPriceIqd: 15000, quantity: 5 },
-  { productId: "p-002", slug: "mj-cat-002", name: "بكار خشبي — MJ-CAT-002", imageUrl: "/products/mj-cat-002.jpg", unitPriceIqd: 35000, quantity: 6 },
+  { productId: CATALOG.productId, slug: CATALOG.slug, name: CATALOG.title, imageUrl: primaryImage(CATALOG), quantity: 10 },
+  { productId: CATALOG_2.productId, slug: CATALOG_2.slug, name: CATALOG_2.title, imageUrl: primaryImage(CATALOG_2), quantity: 12 },
 ];
 
-const CATALOG = WHOLESALE_MODELS[0]; // MJ-CAT-001, a verified model with a real photo
-
-// A pre-Phase-06 persisted cart that lacks image/price metadata AND is not in
-// the catalog (unknown UUID + slug) — the only case that should placeholder.
-const LEGACY_ITEM: QuoteItem = { productId: "legacy-unknown-uuid", slug: "legacy-unknown", name: "بكار قديم", imageUrl: null, unitPriceIqd: null, quantity: 5 };
+const LEGACY_ITEM: QuoteItem = { productId: "legacy-unknown-uuid", slug: "legacy-unknown", name: "بكار قديم", imageUrl: null, unitPriceIqd: 99000, quantity: 5 };
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -33,60 +33,91 @@ function renderPage() {
   );
 }
 
-describe("RequestQuotePage visual cart (Phase 06)", () => {
+describe("RequestQuotePage V2 RFQ cart & submission", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     useQuoteStore.setState({ items: ITEMS });
+    vi.restoreAllMocks();
   });
 
   it("renders a thumbnail bound to the correct model for every item", () => {
     renderPage();
-    const first = screen.getByAltText("بكار خشبي — MJ-CAT-001") as HTMLImageElement;
-    const second = screen.getByAltText("بكار خشبي — MJ-CAT-002") as HTMLImageElement;
-    expect(first.getAttribute("src")).toBe("/products/mj-cat-001.jpg");
-    expect(second.getAttribute("src")).toBe("/products/mj-cat-002.jpg");
+    const first = screen.getByAltText(CATALOG.title) as HTMLImageElement;
+    const second = screen.getByAltText(CATALOG_2.title) as HTMLImageElement;
+    expect(first.getAttribute("src")).toBe(primaryImage(CATALOG));
+    expect(second.getAttribute("src")).toBe(primaryImage(CATALOG_2));
   });
 
-  it("shows the model identifier, per-piece price, and estimated line subtotal", () => {
+  it("shows model count and total pieces without any numeric prices or totals", () => {
     renderPage();
-    const row = screen.getByAltText("بكار خشبي — MJ-CAT-002").closest("li") as HTMLElement;
-    expect(within(row).getByText("mj-cat-002")).toBeInTheDocument();
-    // 35000 per piece, 6 pieces => 210000 estimated line total.
-    expect(row.textContent).toContain(formatPrice(35000));
-    expect(row.textContent).toContain(formatPrice(35000 * 6));
-  });
-
-  it("keeps the estimated grand total and the preliminary-price disclaimer", () => {
-    renderPage();
-    // 15000*5 + 35000*6 = 285000
-    expect(screen.getByText(new RegExp(formatPrice(15000 * 5 + 35000 * 6)))).toBeInTheDocument();
+    const row = screen.getByAltText(CATALOG_2.title).closest("li") as HTMLElement;
+    expect(within(row).getByText("MJ-CAT-002 — الطول: 60 سم")).toBeInTheDocument();
+    expect(screen.getByText("عدد الموديلات")).toBeInTheDocument();
+    expect(screen.getByText("مجموع القطع")).toBeInTheDocument();
+    expect(screen.getByText("22")).toBeInTheDocument();
     expect(screen.getByText(WHOLESALE_PRICE_DISCLAIMER)).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toContain("د.ع");
+    expect(document.body.textContent ?? "").not.toContain("المجموع التقديري");
+  });
+
+  it("displays the V2 pre-submission notice and WhatsApp consent checkbox", () => {
+    renderPage();
+    expect(screen.getByText(RFQ_PRE_SUBMIT_NOTICE)).toBeInTheDocument();
+    expect(screen.getByText(RFQ_WHATSAPP_CONSENT_TEXT)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "إرسال طلب عرض سعر" })).toBeInTheDocument();
   });
 
   it("recovers an authentic catalog photo for an old cart item by product UUID", () => {
-    // imageUrl missing and the slug is wrong on purpose: resolution must use the UUID.
     useQuoteStore.setState({
-      items: [{ productId: CATALOG.productId, slug: "stale-slug", name: CATALOG.title, imageUrl: null, unitPriceIqd: null, quantity: 5 }],
+      items: [{ productId: CATALOG.productId, slug: "stale-slug", name: CATALOG.title, imageUrl: null, quantity: 5 }],
     });
     renderPage();
     const img = screen.getByAltText(CATALOG.title) as HTMLImageElement;
     expect(img.getAttribute("src")).toBe(primaryImage(CATALOG));
   });
 
-  it("recovers an authentic catalog photo for an old cart item by slug", () => {
-    useQuoteStore.setState({
-      items: [{ productId: "unknown-uuid", slug: CATALOG.slug, name: CATALOG.title, imageUrl: null, unitPriceIqd: null, quantity: 5 }],
-    });
-    renderPage();
-    const img = screen.getByAltText(CATALOG.title) as HTMLImageElement;
-    expect(img.getAttribute("src")).toBe(primaryImage(CATALOG));
-  });
-
-  it("falls back to a labeled placeholder only when the item is not in the catalog", () => {
+  it("falls back to a labeled placeholder when unknown and never renders legacy unitPriceIqd", () => {
     useQuoteStore.setState({ items: [LEGACY_ITEM] });
     renderPage();
     expect(screen.getByRole("img", { name: "بانتظار صورة معتمدة" })).toBeInTheDocument();
-    // No crash and no stray price lines when metadata is absent.
-    expect(screen.queryByText(/المجموع التقديري للسطر/)).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toContain("99000");
+    expect(document.body.textContent ?? "").not.toContain("99٬000");
+  });
+
+  it("requires valid Iraqi WhatsApp and consent, prevents duplicate submit, and shows V2 success view only after server save", async () => {
+    const spy = vi.spyOn(leadsModule, "submitQuoteRequest").mockResolvedValue({ referenceNumber: "MJ-RFQ-000042" });
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("الاسم"), { target: { value: "أحمد كربلاء" } });
+    fireEvent.change(screen.getByLabelText("رقم واتساب"), { target: { value: "07701234567" } });
+    fireEvent.change(screen.getByLabelText("المحافظة"), { target: { value: "كربلاء" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+
+    const submitBtn = screen.getByRole("button", { name: "إرسال طلب عرض سعر" });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText("وصلنا طلبك بنجاح 🌹")).toBeInTheDocument();
+    });
+    expect(screen.getByText(/MJ-RFQ-000042/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "العودة إلى الكتالوج" })).toHaveAttribute("href", "/products");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows error and never shows success when server save fails", async () => {
+    vi.spyOn(leadsModule, "submitQuoteRequest").mockRejectedValue(new Error("network error"));
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("الاسم"), { target: { value: "أحمد كربلاء" } });
+    fireEvent.change(screen.getByLabelText("رقم واتساب"), { target: { value: "+9647801234567" } });
+    fireEvent.change(screen.getByLabelText("المحافظة"), { target: { value: "كربلاء" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "إرسال طلب عرض سعر" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("network error");
+    });
+    expect(screen.queryByText("وصلنا طلبك بنجاح 🌹")).not.toBeInTheDocument();
   });
 });

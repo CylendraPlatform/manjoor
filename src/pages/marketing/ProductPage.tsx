@@ -12,8 +12,14 @@ import { brand } from "@/config/brand";
 import { stemBySlug, stemInquiryPath } from "@/content/stems";
 import { wholesaleModelBySlug } from "@/content/wholesale-catalog";
 import { galleryImages, primaryImage } from "@/content/product-gallery";
-import { formatPrice } from "@/lib/format";
-import { WHOLESALE_PRICE_DISCLAIMER, wholesaleMinimumsLine } from "@/lib/wholesale-cart";
+import { features } from "@/config/features";
+import {
+  WHOLESALE_ORDERABILITY_LABEL,
+  WHOLESALE_PRICE_BY_QUANTITY_LABEL,
+  WHOLESALE_PRICE_DISCLAIMER,
+  WHOLESALE_REQUEST_QUOTE_LABEL,
+  wholesaleMinimumsLine,
+} from "@/lib/wholesale-cart";
 import { loadPublicCatalog } from "@/lib/public-catalog";
 import { resolveProductView, productViewTrackingId } from "@/lib/product-view";
 import { trackEvent } from "@/lib/analytics";
@@ -89,15 +95,11 @@ export default function ProductPage() {
     if (view.kind === "model") {
       data["@type"] = "Product";
       data.name = view.model.title;
-      data.description = `${view.model.title} — الطول ${view.model.lengthCm} سم. ${WHOLESALE_PRICE_DISCLAIMER}`;
+      data.sku = view.model.id;
+      data.description = `${view.model.title} — الطول ${view.model.lengthCm} سم. ${WHOLESALE_PRICE_BY_QUANTITY_LABEL}.`;
       data.brand = { "@type": "Brand", name: brand.ar };
       data.image = primaryImage(view.model);
-      data.offers = {
-        "@type": "Offer",
-        priceCurrency: "IQD",
-        price: view.model.priceIqd,
-        availability: "https://schema.org/PreOrder",
-      };
+      // V2: Never emit numeric price in public JSON-LD.
     } else if (view.kind === "database") {
       const p = view.product;
       data["@type"] = "Product";
@@ -105,7 +107,7 @@ export default function ProductPage() {
       data.description = p.description ?? undefined;
       data.brand = { "@type": "Brand", name: brand.ar };
       if (p.images[0]) data.image = p.images[0];
-      if (p.pricePublic && p.price != null) {
+      if (features.showPublicPrices && p.pricePublic && p.price != null) {
         data.offers = {
           "@type": "Offer",
           priceCurrency: "IQD",
@@ -160,18 +162,17 @@ export default function ProductPage() {
             <div>
               <h1 className="text-3xl font-extrabold text-manjoor-walnut">{view.model.title}</h1>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <Detail label="رقم الموديل" value={view.model.id} />
+                <Detail label="رمز المنتج" value={view.model.id} />
                 <Detail label="الطول" value={`${view.model.lengthCm} سم`} />
-                <Detail label="السعر الأولي للقطعة" value={formatPrice(view.model.priceIqd)} />
-                <Detail label="العملة" value="دينار عراقي" />
+                <Detail label="التسعير" value={WHOLESALE_PRICE_BY_QUANTITY_LABEL} />
+                <Detail label="حالة الطلب" value={WHOLESALE_ORDERABILITY_LABEL} />
               </dl>
-              <p className="mt-4 text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_PRICE_DISCLAIMER}</p>
+              <p className="mt-4 text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_REQUEST_QUOTE_LABEL} — {WHOLESALE_PRICE_DISCLAIMER}</p>
               <p className="mt-2 text-xs leading-6 text-manjoor-charcoal/60">{wholesaleMinimumsLine()}</p>
-              <p className="mt-2 text-xs leading-6 text-manjoor-charcoal/60">لا نعرض مخزوناً أو توفراً — تُؤكد التفاصيل بعد مراجعة الطلب.</p>
               <div className="mt-6 flex flex-col gap-3">
                 <QuoteButton
                   showQuantity
-                  product={{ productId: view.model.productId, slug: view.model.slug, name: view.model.title, imageUrl: primaryImage(view.model), unitPriceIqd: view.model.priceIqd }}
+                  product={{ productId: view.model.productId, slug: view.model.slug, name: view.model.title, imageUrl: primaryImage(view.model) }}
                 />
                 <WhatsAppCta topic="product" model={view.model.slug} productName={view.model.title} productRef={view.model.id} label="اسأل عن هذا الموديل عبر واتساب" />
               </div>
@@ -202,13 +203,13 @@ export default function ProductPage() {
                 <Detail label="الأبعاد" value={view.product.dimensions ?? "تُؤكد مع العرض"} />
                 <Detail label="التشطيب" value={view.product.finishes ?? "يُؤكد مع العرض"} />
                 <Detail label="الحد الأدنى" value={view.product.moq != null ? String(view.product.moq) : "يُؤكد مع العرض"} />
-                <Detail label="السعر" value={view.product.pricePublic && view.product.price != null ? `${view.product.price.toLocaleString("ar-IQ")} د.ع` : "بعد التأكيد"} />
-                <Detail label="مدة التجهيز" value={view.product.leadTime ?? "تُذكر بعد مراجعة الطلب"} />
+                <Detail label="التسعير" value={features.showPublicPrices && view.product.pricePublic && view.product.price != null ? `${view.product.price.toLocaleString("ar-IQ")} د.ع` : WHOLESALE_PRICE_BY_QUANTITY_LABEL} />
+                <Detail label="مدة التجهيز" value={view.product.leadTime ?? "تُحدد بعد مراجعة الطلب"} />
               </dl>
               <div className="mt-6 flex flex-col gap-3">
                 <QuoteButton
                   showQuantity
-                  product={{ productId: view.product.id, slug: view.product.slug, name: view.product.name, imageUrl: view.product.images[0] ?? null, unitPriceIqd: view.product.pricePublic && view.product.price != null ? view.product.price : null }}
+                  product={{ productId: view.product.id, slug: view.product.slug, name: view.product.name, imageUrl: view.product.images[0] ?? null }}
                 />
                 <WhatsAppCta topic="product" model={view.product.slug} productName={view.product.name} productRef={view.product.slug} label="اسأل عن هذا المنتج" />
               </div>

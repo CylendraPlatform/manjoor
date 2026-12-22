@@ -14,13 +14,17 @@ import {
   type WholesaleSort,
 } from "@/content/wholesale-catalog";
 import { formatPrice } from "@/lib/format";
-import { WHOLESALE_PRICE_DISCLAIMER, wholesaleMinimumsLine } from "@/lib/wholesale-cart";
+import { features } from "@/config/features";
+import {
+  WHOLESALE_ORDERABILITY_LABEL,
+  WHOLESALE_PRICE_BY_QUANTITY_LABEL,
+  WHOLESALE_PRICE_DISCLAIMER,
+  wholesaleMinimumsLine,
+} from "@/lib/wholesale-cart";
 import { filterCatalog, loadPublicCatalog } from "@/lib/public-catalog";
 
 const SORT_OPTIONS: Array<{ value: WholesaleSort; label: string }> = [
   { value: "id", label: "رقم الموديل" },
-  { value: "price-asc", label: "السعر: من الأقل إلى الأعلى" },
-  { value: "price-desc", label: "السعر: من الأعلى إلى الأقل" },
   { value: "length-asc", label: "الطول: من الأقصر إلى الأطول" },
   { value: "length-desc", label: "الطول: من الأطول إلى الأقصر" },
 ];
@@ -47,13 +51,13 @@ export default function CatalogPage() {
     <MarketingShell>
       <Seo
         title="كتالوج الجملة"
-        description="كتالوج بكّارات منجور الخشبية للجملة: 41 موديلاً موثقاً بأطوال وأسعار أولية بالدينار العراقي. الأسعار قابلة للتفاوض حسب الكميات."
+        description="كتالوج بكّارات منجور الخشبية للجملة: 47 موديلاً موثقاً للتصنيع حسب الطلب. سعر الجملة يحدد حسب الكمية."
         path="/products"
       />
       <div className="container py-10">
         <h1 className="text-3xl font-extrabold text-manjoor-walnut">كتالوج الجملة — بكّارات منجور</h1>
         <p className="mt-2 max-w-2xl text-sm leading-7">
-          نماذج موثقة من إنتاج ورشة منجور في كربلاء، بصور حقيقية وأطوال وأسعار أولية للقطعة.
+          نماذج موثقة من إنتاج معمل منجور في كربلاء، بصور حقيقية وأطوال معتمدة للتصنيع حسب الطلب.
         </p>
         <p className="mt-2 max-w-2xl text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_PRICE_DISCLAIMER}</p>
         <p className="mt-1 max-w-2xl text-xs leading-6 text-manjoor-charcoal/60">{wholesaleMinimumsLine()}</p>
@@ -106,11 +110,16 @@ export default function CatalogPage() {
             <article key={model.id} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
               <Link to={`/products/${model.slug}`}>
                 <img src={primaryImage(model)} alt={model.title} loading="lazy" className="aspect-[4/5] w-full object-cover" />
-                <h2 className="px-4 pt-4 font-bold">{model.title}</h2>
+                <div className="px-4 pt-4">
+                  <span className="inline-block rounded-full bg-manjoor-sand/40 px-2.5 py-0.5 text-xs font-bold text-manjoor-walnut">
+                    {model.id}
+                  </span>
+                  <h2 className="mt-1 font-bold">{model.title}</h2>
+                </div>
               </Link>
               <p className="px-4 pt-1 text-sm text-manjoor-charcoal/75">الطول: {model.lengthCm} سم</p>
-              <p className="px-4 pt-1 text-sm font-bold">{formatPrice(model.priceIqd)}</p>
-              <p className="px-4 text-xs text-manjoor-charcoal/60">سعر أولي للقطعة — قابل للتفاوض حسب الكمية</p>
+              <p className="px-4 pt-1 text-xs text-manjoor-charcoal/70">{WHOLESALE_ORDERABILITY_LABEL}</p>
+              <p className="px-4 pt-2 text-sm font-bold text-manjoor-walnut">{WHOLESALE_PRICE_BY_QUANTITY_LABEL}</p>
               <div className="m-4 mt-auto">
                 <QuoteButton
                   showQuantity
@@ -119,7 +128,6 @@ export default function CatalogPage() {
                     slug: model.slug,
                     name: model.title,
                     imageUrl: primaryImage(model),
-                    unitPriceIqd: model.priceIqd,
                   }}
                 />
               </div>
@@ -157,9 +165,21 @@ export default function CatalogPage() {
                 <h2 className="mt-3 font-bold">{product.name}</h2>
               </Link>
               <p className="text-sm text-manjoor-charcoal/70">{product.material ?? "الخامة تُؤكد مع العرض"}</p>
-              <p className="text-sm">{product.pricePublic && product.price != null ? formatPrice(product.price) : "السعر بعد التأكيد"}</p>
+              <p className="text-sm font-bold text-manjoor-walnut">
+                {features.showPublicPrices && product.pricePublic && product.price != null
+                  ? formatPrice(product.price)
+                  : WHOLESALE_PRICE_BY_QUANTITY_LABEL}
+              </p>
               <div className="mt-3">
-                <QuoteButton product={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.images[0] ?? null, unitPriceIqd: product.pricePublic && product.price != null ? product.price : null }} showQuantity />
+                <QuoteButton
+                  product={{
+                    productId: product.id,
+                    slug: product.slug,
+                    name: product.name,
+                    imageUrl: product.images[0] ?? null,
+                  }}
+                  showQuantity
+                />
               </div>
             </article>
           ))}

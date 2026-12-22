@@ -53,7 +53,7 @@ export default function QuoteButton({ product, defaultQuantity, showQuantity = f
         />
       )}
       <Button onClick={add} variant={inQuote ? "secondary" : "default"} className="gap-2 rounded-full">
-        {inQuote ? <><Check size={16} /> في طلب العرض</> : <><Plus size={16} /> أضف لطلب العرض</>}
+        {inQuote ? <><Check size={16} /> في طلب عرض السعر</> : <><Plus size={16} /> أضف إلى طلب عرض السعر</>}
       </Button>
       {limitNotice && (
         <p role="alert" className="w-full text-xs font-bold text-destructive">
