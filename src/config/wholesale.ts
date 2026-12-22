@@ -2,17 +2,18 @@
  * Wholesale ordering policy — the frontend (display) source of truth for B2B
  * minimums and request limits.
  *
- * The minimum values are PROVISIONAL (Phase 04) and will be confirmed with the
- * workshop later. Import `wholesalePolicy` everywhere the minimums are needed
- * (validation, UI, tests via overrides); never hardcode 5 / 20 in components.
+ * No minimum order (owner decision 2026-12-22): a buyer may request a single
+ * piece of a single model, so both values are 1. They were 5 per model and 20
+ * per request before. Import `wholesalePolicy` everywhere the minimums are
+ * needed (validation, UI, tests via overrides); never hardcode numbers in
+ * components.
  *
- * Server side: the proposed v2 RPC patch reads the minimums from a single-row
- * `public.wholesale_policy` table seeded with the same values (enforcement
- * source of truth) — see docs/phase-04/PROPOSED_rpc_wholesale_policy_v2.sql
- * (review only, not applied). `src/lib/wholesale-policy.ts` fetches that row
- * at runtime so the UI validates with the effective (database) values and
- * falls back to this config when the table is unavailable; scripts/p0-smoke.mjs
- * fails if the two seeds drift apart.
+ * Server side: submit_quote_request reads the minimums from the single-row
+ * `public.wholesale_policy` table (enforcement source of truth), set to 1/1 by
+ * supabase/migrations/20261222204420_manjoor_remove_order_minimums.sql.
+ * `src/lib/wholesale-policy.ts` fetches that row at runtime so the UI validates
+ * with the effective (database) values and falls back to this config when the
+ * table is unavailable; scripts/p0-smoke.mjs fails if the two drift apart.
  *
  * `maxItemsPerRequest` is a structural cap on distinct models per quotation
  * (not a provisional business number): the catalog ships 41 models and a buyer
@@ -34,8 +35,8 @@ export interface WholesaleLimits {
 }
 
 export const wholesalePolicy: WholesalePolicy = {
-  minQuantityPerModel: 5,
-  minTotalQuantity: 20,
+  minQuantityPerModel: 1,
+  minTotalQuantity: 1,
 } as const;
 
 export const wholesaleLimits: WholesaleLimits = {

@@ -70,7 +70,7 @@ export default function FaqPage() {
   const faqItems: readonly FaqItem[] = [
     ...STATIC_FAQ_ITEMS,
     {
-      q: "ما الحد الأدنى لطلب الجملة؟",
+      q: "هل يوجد حد أدنى للطلب؟",
       a: `${wholesaleMinimumsLine(policy)} هذه هي سياسة الطلب الحالية المعتمدة في الموقع.`,
     },
   ];

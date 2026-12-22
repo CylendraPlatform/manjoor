@@ -5,6 +5,7 @@ import {
   remainingToTotalLine,
   wholesaleIssueLine,
   wholesaleMinimumsLine,
+  NO_MINIMUM_ORDER_LINE,
   WHOLESALE_PRICE_DISCLAIMER,
   type WholesaleCartLine,
 } from "./wholesale-cart";
@@ -18,6 +19,9 @@ const line = (modelId: string, quantity: number, unitPriceIqd: number | null = n
 });
 
 const altPolicy: WholesalePolicy = { minQuantityPerModel: 2, minTotalQuantity: 10 };
+// The former 5-per-model / 20-per-request policy. Minimums are no longer the
+// default, but the engine still supports them if the policy row is raised.
+const legacyPolicy: WholesalePolicy = { minQuantityPerModel: 5, minTotalQuantity: 20 };
 
 describe("assessWholesaleCart — eligibility", () => {
   it("empty cart is not eligible and reports empty-cart", () => {
@@ -36,7 +40,7 @@ describe("assessWholesaleCart — eligibility", () => {
   });
 
   it("boundary 4: below per-model minimum (4 < 5)", () => {
-    const a = assessWholesaleCart([line("a", 4), line("b", 20)]);
+    const a = assessWholesaleCart([line("a", 4), line("b", 20)], legacyPolicy);
     expect(a.isEligible).toBe(false);
     expect(a.issues).toEqual([
       { kind: "below-model-minimum", modelId: "a", name: "موديل a", quantity: 4, minimum: 5 },
@@ -46,7 +50,7 @@ describe("assessWholesaleCart — eligibility", () => {
   });
 
   it("boundary 5: meets the per-model minimum, but a single model at 5 is below the total", () => {
-    const a = assessWholesaleCart([line("a", 5)]);
+    const a = assessWholesaleCart([line("a", 5)], legacyPolicy);
     expect(a.meetsModelMinimums).toBe(true);
     expect(a.meetsTotalMinimum).toBe(false);
     expect(a.remainingToTotalMinimum).toBe(15);
@@ -54,18 +58,18 @@ describe("assessWholesaleCart — eligibility", () => {
   });
 
   it("A=5,B=5,C=5,D=5 is valid (total exactly 20)", () => {
-    const a = assessWholesaleCart([line("a", 5), line("b", 5), line("c", 5), line("d", 5)]);
+    const a = assessWholesaleCart([line("a", 5), line("b", 5), line("c", 5), line("d", 5)], legacyPolicy);
     expect(a.totalQuantity).toBe(20);
     expect(a.isEligible).toBe(true);
     expect(a.remainingToTotalMinimum).toBe(0);
   });
 
   it("A=8,B=12 is valid", () => {
-    expect(assessWholesaleCart([line("a", 8), line("b", 12)]).isEligible).toBe(true);
+    expect(assessWholesaleCart([line("a", 8), line("b", 12)], legacyPolicy).isEligible).toBe(true);
   });
 
   it("A=15 alone is invalid (model ok, total 15 < 20)", () => {
-    const a = assessWholesaleCart([line("a", 15)]);
+    const a = assessWholesaleCart([line("a", 15)], legacyPolicy);
     expect(a.meetsModelMinimums).toBe(true);
     expect(a.meetsTotalMinimum).toBe(false);
     expect(a.remainingToTotalMinimum).toBe(5);
@@ -73,20 +77,20 @@ describe("assessWholesaleCart — eligibility", () => {
   });
 
   it("A=3,B=17 is invalid (A below per-model minimum)", () => {
-    const a = assessWholesaleCart([line("a", 3), line("b", 17)]);
+    const a = assessWholesaleCart([line("a", 3), line("b", 17)], legacyPolicy);
     expect(a.isEligible).toBe(false);
     expect(a.issues.some((i) => i.kind === "below-model-minimum" && i.modelId === "a")).toBe(true);
     expect(a.meetsTotalMinimum).toBe(true);
   });
 
   it("boundary 19: total 19 < 20 fails with 1 remaining", () => {
-    const a = assessWholesaleCart([line("a", 19)]);
+    const a = assessWholesaleCart([line("a", 19)], legacyPolicy);
     expect(a.isEligible).toBe(false);
     expect(a.remainingToTotalMinimum).toBe(1);
   });
 
   it("boundary 20: A=20 alone is valid", () => {
-    const a = assessWholesaleCart([line("a", 20)]);
+    const a = assessWholesaleCart([line("a", 20)], legacyPolicy);
     expect(a.isEligible).toBe(true);
     expect(a.meetsTotalMinimum).toBe(true);
     expect(a.remainingToTotalMinimum).toBe(0);
@@ -102,11 +106,19 @@ describe("assessWholesaleCart — eligibility", () => {
     expect(under.issues[0].kind).toBe("below-model-minimum");
   });
 
-  it("default policy is the central wholesalePolicy config", () => {
-    expect(wholesalePolicy.minQuantityPerModel).toBe(5);
-    expect(wholesalePolicy.minTotalQuantity).toBe(20);
-    const a = assessWholesaleCart([line("a", 5), line("b", 15)]);
+  it("default policy has no minimums: a single piece of one model is eligible", () => {
+    expect(wholesalePolicy.minQuantityPerModel).toBe(1);
+    expect(wholesalePolicy.minTotalQuantity).toBe(1);
+    const a = assessWholesaleCart([line("a", 1)]);
     expect(a.isEligible).toBe(true);
+    expect(a.issues).toEqual([]);
+    expect(a.remainingToTotalMinimum).toBe(0);
+  });
+
+  it("default policy still rejects zero, negative and fractional quantities", () => {
+    for (const qty of [0, -1, 0.5]) {
+      expect(assessWholesaleCart([line("a", qty)]).isEligible).toBe(false);
+    }
   });
 });
 
@@ -132,8 +144,13 @@ describe("assessWholesaleCart — estimated subtotal", () => {
 });
 
 describe("wholesale cart Arabic messaging", () => {
-  it("states both minimums with the policy values", () => {
-    const text = wholesaleMinimumsLine();
+  it("states that there is no minimum order under the default policy", () => {
+    expect(wholesaleMinimumsLine()).toBe(NO_MINIMUM_ORDER_LINE);
+    expect(NO_MINIMUM_ORDER_LINE).toContain("قطعة واحدة");
+  });
+
+  it("states both minimums when a policy with minimums is passed", () => {
+    const text = wholesaleMinimumsLine(legacyPolicy);
     expect(text).toContain("٥");
     expect(text).toContain("٢٠");
     expect(text).toContain("قطع");

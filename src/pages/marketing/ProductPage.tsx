@@ -202,7 +202,7 @@ export default function ProductPage() {
                 <Detail label="الخامة" value={view.product.material ?? "تُؤكد مع العرض"} />
                 <Detail label="الأبعاد" value={view.product.dimensions ?? "تُؤكد مع العرض"} />
                 <Detail label="التشطيب" value={view.product.finishes ?? "يُؤكد مع العرض"} />
-                <Detail label="الحد الأدنى" value={view.product.moq != null ? String(view.product.moq) : "يُؤكد مع العرض"} />
+                <Detail label="الحد الأدنى" value={view.product.moq != null ? String(view.product.moq) : "بدون حد أدنى"} />
                 <Detail label="التسعير" value={features.showPublicPrices && view.product.pricePublic && view.product.price != null ? `${view.product.price.toLocaleString("ar-IQ")} د.ع` : WHOLESALE_PRICE_BY_QUANTITY_LABEL} />
                 <Detail label="مدة التجهيز" value={view.product.leadTime ?? "تُحدد بعد مراجعة الطلب"} />
               </dl>
