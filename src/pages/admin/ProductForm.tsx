@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/supabase/db";
+import { ADMIN_PRODUCTS_VIEW } from "@/lib/admin-products";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +54,7 @@ export default function AdminProductForm() {
         queryKey: ["admin-product-edit", id],
         queryFn: async () => {
             if (!id) return null;
-            const { data } = await supabase.from("products").select("*").eq("id", id).single();
+            const { data } = await db.from(ADMIN_PRODUCTS_VIEW).select("*").eq("id", id).single();
             return data as Product | null;
         },
         enabled: isEdit,

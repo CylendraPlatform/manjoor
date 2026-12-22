@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/supabase/db";
+import { ADMIN_PRODUCTS_VIEW, type AdminProductWithCategory } from "@/lib/admin-products";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,13 +19,13 @@ export default function AdminInventory() {
     const { data: products, isLoading } = useQuery({
         queryKey: ["admin-inventory"],
         queryFn: async () => {
-            const { data, error } = await supabase
-                .from("products")
+            const { data, error } = await db
+                .from(ADMIN_PRODUCTS_VIEW)
                 .select("*, categories(name)")
                 .order("stock", { ascending: true });
 
             if (error) throw error;
-            return data;
+            return (data ?? []) as AdminProductWithCategory[];
         }
     });
 

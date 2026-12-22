@@ -12,6 +12,17 @@ GRANT SELECT (
   material, dimensions, finishes, moq, lead_time, created_at
 ) ON TABLE public.products TO anon, authenticated;
 
+-- 1b) Admin-only full product rows (incl. price) for the admin screens.
+-- Admins authenticate as `authenticated`, which no longer has SELECT on products.price.
+-- The view runs with its owner's rights and returns rows only to profiles.role = 'admin'.
+CREATE OR REPLACE VIEW public.admin_products AS
+  SELECT p.*
+  FROM public.products p
+  WHERE EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.id = auth.uid() AND pr.role = 'admin');
+
+REVOKE ALL ON TABLE public.admin_products FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.admin_products TO authenticated;
+
 -- 2) Admin-only internal reference pricing table (never readable by anon or non-admin).
 CREATE TABLE IF NOT EXISTS public.internal_model_prices (
   model_code TEXT PRIMARY KEY,
@@ -245,6 +256,9 @@ SECURITY DEFINER
 SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
+    v_min_per_model INTEGER;
+    v_min_total     INTEGER;
+    v_total_qty     INTEGER := 0;
     v_phone TEXT := btrim(coalesce(p_payload->>'phone',''));
     v_name  TEXT := btrim(coalesce(p_payload->>'name',''));
     v_notes TEXT := btrim(coalesce(p_payload->>'notes',''));
@@ -281,6 +295,14 @@ BEGIN
         OR jsonb_array_length(p_payload->'items') > 50
     ) THEN
         RAISE EXCEPTION 'items required';
+    END IF;
+
+    -- Keep the live wholesale minimums (per model and total) enforced server-side.
+    SELECT min_quantity_per_model, min_total_quantity
+      INTO v_min_per_model, v_min_total
+      FROM public.wholesale_policy WHERE id = 1;
+    IF p_source = 'quote_request' AND NOT FOUND THEN
+        RAISE EXCEPTION 'wholesale policy not configured';
     END IF;
 
     v_hash := md5(v_phone || '|' || p_source || '|' || coalesce(p_payload::text, ''));
@@ -330,6 +352,10 @@ BEGIN
             IF v_qty < 1 OR v_qty > 100000 THEN
                 RAISE EXCEPTION 'invalid quantity';
             END IF;
+            IF p_source = 'quote_request' AND v_qty < v_min_per_model THEN
+                RAISE EXCEPTION 'quantity below per-model minimum';
+            END IF;
+            v_total_qty := v_total_qty + v_qty;
             BEGIN
                 v_pid := nullif(v_item->>'productId','')::uuid;
             EXCEPTION WHEN invalid_text_representation THEN
@@ -362,6 +388,10 @@ BEGIN
                 jsonb_build_object('modelCode', v_model_code, 'lengthCm', v_length_cm, 'name', v_pname)
             );
         END LOOP;
+
+        IF p_source = 'quote_request' AND v_total_qty < v_min_total THEN
+            RAISE EXCEPTION 'total quantity below wholesale minimum';
+        END IF;
     END IF;
 
     RETURN jsonb_build_object('reference', v_ref, 'status', 'NEW');
