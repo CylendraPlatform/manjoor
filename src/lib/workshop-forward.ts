@@ -18,9 +18,30 @@ export type WorkshopForwardLead = Pick<StaffLead, "reference" | "name" | "phone"
 
 const ARABIC_INDIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
-function toAsciiDigits(raw: string): string {
+export function toAsciiDigits(raw: string): string {
   return raw.replace(/[٠-٩]/g, (d) => String(ARABIC_INDIC_DIGITS.indexOf(d)));
 }
+
+/** Bidi embedding/override/isolate controls and zero-width marks a customer could use to reorder text. */
+const BIDI_CONTROLS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+
+/** Customer-supplied single-line field: no bidi controls, no line breaks (cannot fake extra message lines). */
+export function cleanSingleLine(raw: string): string {
+  return raw.replace(BIDI_CONTROLS, "").replace(/\s*[\r\n]+\s*/g, " ").trim();
+}
+
+/** Customer notes: keep line breaks, drop bidi controls, indent continuation lines so they cannot pose as message fields. */
+export function cleanNotes(raw: string): string {
+  return raw
+    .replace(BIDI_CONTROLS, "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join("\n   ");
+}
+
+/** wa.me links longer than this are unreliable in browsers and WhatsApp; the copy button is the fallback. */
+export const WHATSAPP_URL_SAFE_LENGTH = 4000;
 
 /** "+964 770 123 4567" for a valid Iraqi mobile; otherwise the stored value as-is. */
 export function formatCallableIraqiPhone(raw: string): string {
@@ -44,7 +65,7 @@ function resolveLine(item: WorkshopForwardLead["items"][number]): ResolvedLine {
     (item.productId ? wholesaleModelByProductId(item.productId) : undefined) ??
     (item.modelCode ? wholesaleModelBySlug(item.modelCode.toLowerCase()) : undefined);
   return {
-    title: item.productName,
+    title: cleanSingleLine(item.productName),
     code: model?.id ?? item.modelCode,
     quantity: item.quantity,
     lengthCm: model?.lengthCm ?? item.lengthCm,
@@ -61,9 +82,10 @@ export function buildWorkshopForwardMessage(lead: WorkshopForwardLead): string {
     `طلب جديد — ${lead.reference}`,
     "الأسطة عدي، هاي تفاصيل الطلب من موقع منجور:",
     "",
-    `العميل: ${lead.name}`,
-    `الهاتف: ${formatCallableIraqiPhone(lead.phone)}`,
-    `المحافظة: ${lead.governorate ?? "—"}`,
+    `العميل: ${cleanSingleLine(lead.name)}`,
+    // LRI … PDI keeps "+964 7XX XXX XXXX" in order inside right-to-left text.
+    `الهاتف: \u2066${formatCallableIraqiPhone(lead.phone)}\u2069`,
+    `المحافظة: ${lead.governorate ? cleanSingleLine(lead.governorate) : "—"}`,
     "",
     "الموديلات:",
   ];
@@ -78,8 +100,9 @@ export function buildWorkshopForwardMessage(lead: WorkshopForwardLead): string {
   });
 
   out.push("", `إجمالي القطع: ${totalPieces}`);
-  if (lead.notes && lead.notes.trim().length > 0) {
-    out.push(`ملاحظات العميل: ${lead.notes.trim()}`);
+  const notes = lead.notes ? cleanNotes(lead.notes) : "";
+  if (notes.length > 0) {
+    out.push(`ملاحظات العميل: ${notes}`);
   }
   return out.join("\n");
 }

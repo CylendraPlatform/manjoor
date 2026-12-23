@@ -1,6 +1,7 @@
 import { db } from "@/integrations/supabase/db";
 import { getErrorMessage } from "@/lib/utils";
 import { normalizeBusinessWhatsApp } from "@/lib/whatsapp";
+import { toAsciiDigits } from "@/lib/workshop-forward";
 
 /**
  * MJ-V2-009 — protected, editable WhatsApp number of the workshop master
@@ -30,11 +31,11 @@ export async function fetchWorkshopWhatsApp(): Promise<WorkshopContactResult> {
 
 /** Validates an Iraqi mobile and stores it as 9647XXXXXXXXX. Throws on invalid input or RLS denial. */
 export async function saveWorkshopWhatsApp(raw: string): Promise<string> {
-  const digits = normalizeBusinessWhatsApp(raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
+  const digits = normalizeBusinessWhatsApp(toAsciiDigits(raw));
   if (!digits) throw new Error("رقم عراقي غير صالح. اكتب رقم الموبايل مثل 07XXXXXXXXX.");
   const { data, error } = await db
     .from("workshop_contacts")
-    .update({ whatsapp: digits, updated_at: new Date().toISOString() })
+    .update({ whatsapp: digits }) // updated_at / updated_by are stamped by a DB trigger
     .eq("key", WORKSHOP_MASTER_KEY)
     .select("key");
   if (error) throw error;

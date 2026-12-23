@@ -261,6 +261,16 @@ describe("MJ-V2-009 manual WhatsApp forwarding to الأسطة عدي", () => {
     expect(screen.queryByRole("button", { name: /إضافة الرقم|تعديل الرقم/ })).not.toBeInTheDocument();
   });
 
+  it("warns to use copy when the WhatsApp link would be too long", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: "9647900000000" });
+    const longLead = {
+      ...MULTI_LEAD,
+      items: Array.from({ length: 15 }, (_, i) => ({ ...MULTI_LEAD.items[0], id: `long-${i}` })),
+    };
+    await openForwardPreview(longLead);
+    expect(await screen.findByText(/الرسالة طويلة وقد لا تظهر كاملة/)).toBeInTheDocument();
+  });
+
   it("does not offer forwarding when the customer's contact consent is not recorded", async () => {
     vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: "9647900000000" });
     vi.spyOn(staffLeads, "fetchStaffLeads").mockResolvedValue({ ok: true, leads: [{ ...SAMPLE_LEAD, consentGiven: false }] });

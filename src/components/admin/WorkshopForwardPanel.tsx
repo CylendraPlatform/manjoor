@@ -5,6 +5,7 @@ import {
   buildWorkshopForwardMessage,
   buildWorkshopWhatsAppUrl,
   formatCallableIraqiPhone,
+  WHATSAPP_URL_SAFE_LENGTH,
 } from "@/lib/workshop-forward";
 import { fetchWorkshopWhatsApp, saveWorkshopWhatsApp } from "@/lib/workshop-settings";
 import { getErrorMessage } from "@/lib/utils";
@@ -86,7 +87,7 @@ export default function WorkshopForwardPanel({ lead }: WorkshopForwardPanelProps
           <pre
             dir="rtl"
             aria-label="معاينة رسالة الأسطة عدي"
-            className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/40 p-3 text-xs leading-6"
+            className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/40 p-3 font-sans text-xs leading-6"
           >
             {message}
           </pre>
@@ -110,6 +111,11 @@ export default function WorkshopForwardPanel({ lead }: WorkshopForwardPanelProps
               نسخ الرسالة
             </button>
           </div>
+          {waUrl && waUrl.length > WHATSAPP_URL_SAFE_LENGTH && (
+            <p className="text-xs font-bold text-amber-700" role="status">
+              الرسالة طويلة وقد لا تظهر كاملة عند فتح واتساب. استخدم «نسخ الرسالة» ثم الصقها في المحادثة.
+            </p>
+          )}
           {copyStatus && <p className="text-xs" role="status">{copyStatus}</p>}
 
           {!contactError && (

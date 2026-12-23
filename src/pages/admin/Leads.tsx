@@ -206,7 +206,7 @@ export default function AdminLeads() {
               </div>
               {current.notes && <p className="rounded-lg bg-muted/40 p-3 text-sm"><strong>ملاحظة العميل:</strong> {current.notes}</p>}
 
-              <WorkshopForwardPanel lead={current} />
+              <WorkshopForwardPanel key={current.id} lead={current} />
 
               {current.items.length > 0 && (
                 <div className="space-y-2">

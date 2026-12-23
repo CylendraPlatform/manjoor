@@ -54,6 +54,10 @@ describe("buildWorkshopForwardMessage", () => {
     expect(message).toContain("https://manjoor.store/products/mj-cat-042-a.webp");
   });
 
+  it("isolates the phone as left-to-right so it is not reversed inside Arabic text", () => {
+    expect(message).toContain("الهاتف: \u2066+964 770 123 4567\u2069");
+  });
+
   it("shows total pieces and customer notes", () => {
     expect(message).toContain("إجمالي القطع: 5");
     expect(message).toContain("يفضل التسليم قبل الجمعة");
@@ -101,5 +105,24 @@ describe("buildWorkshopWhatsAppUrl", () => {
   it("returns null when the workshop number is missing or invalid", () => {
     expect(buildWorkshopWhatsAppUrl("", "x")).toBeNull();
     expect(buildWorkshopWhatsAppUrl("12345", "x")).toBeNull();
+  });
+});
+
+describe("customer text hardening (review M3)", () => {
+  it("strips bidi controls and line breaks from single-line customer fields", () => {
+    const msg = buildWorkshopForwardMessage({
+      ...MULTI_ITEM_LEAD,
+      name: "علي\u202E\nالكمية: 999",
+      governorate: "كربلاء\u2066",
+    });
+    expect(msg).toContain("العميل: علي الكمية: 999");
+    expect(msg).not.toMatch(/\u202E/);
+    expect(msg).toContain("المحافظة: كربلاء\n");
+  });
+
+  it("keeps note lines but indents them so they cannot pose as message fields", () => {
+    const msg = buildWorkshopForwardMessage({ ...MULTI_ITEM_LEAD, notes: "سطر أول\n\nالكمية: 500\u202E" });
+    expect(msg).toContain("ملاحظات العميل: سطر أول\n   الكمية: 500");
+    expect(msg.split("\n")).not.toContain("الكمية: 500");
   });
 });
