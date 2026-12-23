@@ -18,6 +18,7 @@ import {
 import { wholesaleModelByProductId } from "@/content/wholesale-catalog";
 import { formatPrice } from "@/lib/format";
 import { getErrorMessage } from "@/lib/utils";
+import WorkshopForwardPanel from "@/components/admin/WorkshopForwardPanel";
 
 const SOURCE_LABEL: Record<string, string> = {
   quote_request: "عرض سعر",
@@ -204,6 +205,8 @@ export default function AdminLeads() {
                 {current.expectedQuantity && <p><strong>الكمية المتوقعة:</strong> {current.expectedQuantity}</p>}
               </div>
               {current.notes && <p className="rounded-lg bg-muted/40 p-3 text-sm"><strong>ملاحظة العميل:</strong> {current.notes}</p>}
+
+              <WorkshopForwardPanel lead={current} />
 
               {current.items.length > 0 && (
                 <div className="space-y-2">
