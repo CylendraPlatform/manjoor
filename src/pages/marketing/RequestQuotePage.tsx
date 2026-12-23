@@ -231,7 +231,7 @@ export default function RequestQuotePage() {
             )}
             {!assessment.isEligible && (
               <div className="mt-4">
-                <WhatsAppCta topic="wholesale" label="للاستفسار عن كميات أصغر، تواصل عبر واتساب" variant="outline" />
+                <WhatsAppCta topic="wholesale" label="عندك سؤال عن الكميات؟ تواصل عبر واتساب" variant="outline" />
               </div>
             )}
           </>
