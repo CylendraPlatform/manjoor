@@ -3,6 +3,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AdminLeads from "./Leads";
 import * as staffLeads from "@/lib/staff-leads";
+import * as workshopSettings from "@/lib/workshop-settings";
+import * as analytics from "@/lib/analytics";
+import { buildWorkshopForwardMessage } from "@/lib/workshop-forward";
 
 const SAMPLE_LEAD: staffLeads.StaffLead = {
   id: "lead-1",
@@ -179,5 +182,101 @@ describe("AdminLeads concurrent edit protection (Codex P2 regression)", () => {
     // After the post-save refetch the form re-syncs to 12:00: no conflict banner, saving stays enabled.
     await waitFor(() => expect(screen.getByRole("button", { name: "حفظ التعديلات" })).not.toBeDisabled());
     expect(screen.queryByText(/تم تعديل هذا الطلب من جلسة أخرى/)).not.toBeInTheDocument();
+  });
+});
+
+describe("MJ-V2-009 manual WhatsApp forwarding to الأسطة عدي", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(staffLeads, "fetchInternalModelPrices").mockResolvedValue({ "MJ-CAT-001": 15000 });
+  });
+
+  const MULTI_LEAD: staffLeads.StaffLead = {
+    ...SAMPLE_LEAD,
+    name: "حسين عبد الأمير",
+    phone: "+9647801234567",
+    items: [
+      ...SAMPLE_LEAD.items,
+      { id: "item-2", productId: "7fe329e5-29b8-41ad-86f7-208c63ad5311", productName: "بكار خشبي — MJ-CAT-047", quantity: 2, modelCode: "MJ-CAT-047", lengthCm: 60 },
+    ],
+  };
+
+  async function openForwardPreview(lead: staffLeads.StaffLead) {
+    vi.spyOn(staffLeads, "fetchStaffLeads").mockResolvedValue({ ok: true, leads: [lead] });
+    renderAdminLeads();
+    fireEvent.click(await screen.findByText(lead.reference));
+    fireEvent.click(screen.getByRole("button", { name: "إرسال للأسطة عدي عبر واتساب" }));
+    return screen.getByLabelText("معاينة رسالة الأسطة عدي");
+  }
+
+  it("previews stored lead data without prices, links wa.me with the encoded text, and never tracks", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: "9647900000000" });
+    const trackSpy = vi.spyOn(analytics, "trackEvent");
+
+    const preview = await openForwardPreview(MULTI_LEAD);
+    expect(preview).toHaveTextContent("حسين عبد الأمير");
+    expect(preview).toHaveTextContent("+964 780 123 4567");
+    expect(preview).toHaveTextContent("MJ-CAT-047");
+    expect(preview).toHaveTextContent("إجمالي القطع: 22");
+    expect(preview.textContent ?? "").not.toMatch(/د\.ع|عربون|280000|100000/);
+
+    const link = await screen.findByRole("link", { name: "فتح واتساب مع الرسالة" });
+    const expectedText = buildWorkshopForwardMessage(MULTI_LEAD);
+    expect(link).toHaveAttribute("href", `https://wa.me/9647900000000?text=${encodeURIComponent(expectedText)}`);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(trackSpy).not.toHaveBeenCalled();
+  });
+
+  it("copies the message as a fallback", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: null });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+    await openForwardPreview(SAMPLE_LEAD);
+    fireEvent.click(screen.getByRole("button", { name: "نسخ الرسالة" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(buildWorkshopForwardMessage(SAMPLE_LEAD)));
+    expect(await screen.findByText("تم نسخ الرسالة.")).toBeInTheDocument();
+  });
+
+  it("shows no WhatsApp link until an admin sets the workshop number, then saves it", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: null });
+    const saveSpy = vi.spyOn(workshopSettings, "saveWorkshopWhatsApp").mockResolvedValue("9647900000000");
+
+    await openForwardPreview(SAMPLE_LEAD);
+    expect(await screen.findByText("رقم واتساب الأسطة عدي غير مضبوط بعد")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "فتح واتساب مع الرسالة" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "إضافة الرقم" }));
+    fireEvent.change(screen.getByLabelText("رقم واتساب الأسطة عدي"), { target: { value: "07900000000" } });
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الرقم" }));
+    await waitFor(() => expect(saveSpy).toHaveBeenCalledWith("07900000000"));
+  });
+
+  it("denies the number to a non-authorized session (RLS error): no link and no edit form", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: false, message: "permission denied for table workshop_contacts" });
+
+    await openForwardPreview(SAMPLE_LEAD);
+    expect(await screen.findByText("تعذر قراءة رقم الأسطة عدي")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "فتح واتساب مع الرسالة" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /إضافة الرقم|تعديل الرقم/ })).not.toBeInTheDocument();
+  });
+
+  it("warns to use copy when the WhatsApp link would be too long", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: "9647900000000" });
+    const longLead = {
+      ...MULTI_LEAD,
+      items: Array.from({ length: 15 }, (_, i) => ({ ...MULTI_LEAD.items[0], id: `long-${i}` })),
+    };
+    await openForwardPreview(longLead);
+    expect(await screen.findByText(/الرسالة طويلة وقد لا تظهر كاملة/)).toBeInTheDocument();
+  });
+
+  it("does not offer forwarding when the customer's contact consent is not recorded", async () => {
+    vi.spyOn(workshopSettings, "fetchWorkshopWhatsApp").mockResolvedValue({ ok: true, whatsapp: "9647900000000" });
+    vi.spyOn(staffLeads, "fetchStaffLeads").mockResolvedValue({ ok: true, leads: [{ ...SAMPLE_LEAD, consentGiven: false }] });
+    renderAdminLeads();
+    fireEvent.click(await screen.findByText("MJ-RFQ-000001"));
+    expect(screen.queryByRole("button", { name: "إرسال للأسطة عدي عبر واتساب" })).not.toBeInTheDocument();
+    expect(screen.getByText(/موافقة العميل على التواصل غير مسجلة/)).toBeInTheDocument();
   });
 });
