@@ -22,6 +22,7 @@ import {
   wholesaleMinimumsLine,
 } from "@/lib/wholesale-cart";
 import { filterCatalog, loadPublicCatalog } from "@/lib/public-catalog";
+import { RFQ_HOW_IT_WORKS } from "@/lib/leads";
 
 const SORT_OPTIONS: Array<{ value: WholesaleSort; label: string }> = [
   { value: "id", label: "رقم الموديل" },
@@ -61,6 +62,7 @@ export default function CatalogPage() {
         </p>
         <p className="mt-2 max-w-2xl text-sm font-medium leading-7 text-manjoor-charcoal/80">{WHOLESALE_PRICE_DISCLAIMER}</p>
         <p className="mt-1 max-w-2xl text-xs leading-6 text-manjoor-charcoal/60">{wholesaleMinimumsLine()}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-manjoor-charcoal/80">{RFQ_HOW_IT_WORKS}</p>
 
         <form className="mt-6 flex flex-col gap-3 sm:flex-row" onSubmit={(event) => event.preventDefault()}>
           <label className="flex-1 text-sm">

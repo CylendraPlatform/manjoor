@@ -32,6 +32,9 @@ describe("Priority 3 — Full Customer & Workshop Master (الأسطة عدي) E
       </QueryClientProvider>,
     );
 
+    // MJ-ADS-005: catalog explains the RFQ is free, not a final sale, and needs no prepayment
+    expect(screen.getByText(leadsModule.RFQ_HOW_IT_WORKS)).toBeInTheDocument();
+
     // Search for MJ-CAT-001 and add to quote (default qty 5 -> increase to 20 via cart)
     const searchInput = screen.getByPlaceholderText("MJ-CAT-001");
     fireEvent.change(searchInput, { target: { value: "001" } });

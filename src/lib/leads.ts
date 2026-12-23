@@ -31,6 +31,9 @@ export const RFQ_WHATSAPP_CONSENT_TEXT =
 export const RFQ_PRE_SUBMIT_NOTICE =
   "إرسال الطلب مجاني وما يلزمك بالشراء. المعمل يتواصل وياك لتحديد السعر وموعد التجهيز، والتصنيع ما يبدأ إلا بعد موافقتك ودفع العربون المتفق عليه.";
 
+export const RFQ_HOW_IT_WORKS =
+  "طريقة الطلب: اختر الموديلات والكميات وأرسل طلب عرض السعر. الإرسال مجاني وما يحتاج دفع مسبق، وهو مو بيع نهائي. المعمل يتواصل وياك على واتساب بموافقتك لتحديد السعر.";
+
 export const quoteLineItemSchema = z.object({
   productId: z.string().uuid({ message: "معرّف منتج غير صالح" }),
   name: z.string().min(1),
