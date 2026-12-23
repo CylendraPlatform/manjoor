@@ -61,7 +61,7 @@
 
 ## 3. رقم الأسطة عدي — إعداد إداري محمي
 
-- **جدول جديد** `public.workshop_contacts`، والترحيل في `supabase/migrations/20261223100000_manjoor_workshop_contacts.sql`.
+- **جدول جديد** `public.workshop_contacts`، والترحيل في `supabase/migrations/20261223063207_manjoor_workshop_contacts.sql`.
 - **الصف** `key = 'workshop_master'` بالاسم "الأسطة عدي".
 - **الرقم يبدأ فارغاً (NULL).** لم يُخترع رقم. المسؤول يدخله من اللوحة.
 - **التحقق من الرقم:**
@@ -96,7 +96,7 @@
 | `src/lib/workshop-settings.ts` | قراءة رقم الأسطة وحفظه من `workshop_contacts` |
 | `src/components/admin/WorkshopForwardPanel.tsx` | الزر، والمعاينة، والنسخ، والفتح، وتعديل الرقم |
 | `src/pages/admin/Leads.tsx` | عرض اللوحة تحت ملاحظة العميل |
-| `supabase/migrations/20261223100000_manjoor_workshop_contacts.sql` | الجدول وRLS والـtrigger |
+| `supabase/migrations/20261223063207_manjoor_workshop_contacts.sql` | الجدول وRLS والـtrigger |
 | `src/lib/workshop-forward.test.ts` | 15 اختباراً |
 | `src/pages/admin/Leads.test.tsx` | 5 اختبارات واجهة جديدة |
 
